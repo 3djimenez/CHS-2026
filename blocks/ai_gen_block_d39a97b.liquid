@@ -1,0 +1,649 @@
+{% doc %}
+  @prompt
+    Can you replicate the "Featured collection" block from this theme I am using but add a 2 progress bars between the product name and price? Can you also add the ability to have a background color on the entire card?
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-featured-collection-{{ ai_gen_id }} {
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    padding: {{ block.settings.section_padding }}px 0;
+    display: block;
+  }
+
+  .ai-featured-collection__header-{{ ai_gen_id }} {
+    text-align: {{ block.settings.heading_alignment }};
+    margin-bottom: {{ block.settings.heading_spacing }}px;
+  }
+
+  .ai-featured-collection__heading-{{ ai_gen_id }} {
+    font-size: {{ block.settings.heading_size }}px;
+    color: {{ block.settings.heading_color }};
+    margin: 0;
+  }
+
+  .ai-featured-collection__grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+    gap: {{ block.settings.grid_gap }}px;
+  }
+
+  .ai-featured-collection__card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background_color }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    padding: {{ block.settings.card_padding }}px;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-featured-collection__card-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-featured-collection__image-wrapper-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 100%;
+    overflow: hidden;
+    border-radius: {{ block.settings.image_border_radius }}px;
+    margin-bottom: {{ block.settings.image_spacing }}px;
+  }
+
+  .ai-featured-collection__image-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-featured-collection__image-placeholder-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ai-featured-collection__image-placeholder-{{ ai_gen_id }} svg {
+    width: 60%;
+    height: 60%;
+    opacity: 0.3;
+  }
+
+  .ai-featured-collection__info-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.info_spacing }}px;
+  }
+
+  .ai-featured-collection__title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.title_color }};
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .ai-featured-collection__progress-bars-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: {{ block.settings.progress_gap }}px;
+  }
+
+  .ai-featured-collection__progress-item-{{ ai_gen_id }} {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .ai-featured-collection__progress-header-{{ ai_gen_id }} {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .ai-featured-collection__progress-label-{{ ai_gen_id }} {
+    font-size: {{ block.settings.progress_label_size }}px;
+    color: {{ block.settings.progress_label_color }};
+    font-weight: 500;
+  }
+
+  .ai-featured-collection__progress-value-{{ ai_gen_id }} {
+    font-size: {{ block.settings.progress_label_size }}px;
+    color: {{ block.settings.progress_label_color }};
+    font-weight: 600;
+  }
+
+  .ai-featured-collection__progress-bar-{{ ai_gen_id }} {
+    width: 100%;
+    height: {{ block.settings.progress_height }}px;
+    background-color: {{ block.settings.progress_bg_color }};
+    border-radius: {{ block.settings.progress_border_radius }}px;
+    overflow: hidden;
+  }
+
+  .ai-featured-collection__progress-fill-{{ ai_gen_id }} {
+    height: 100%;
+    background-color: {{ block.settings.progress_fill_color }};
+    border-radius: {{ block.settings.progress_border_radius }}px;
+    transition: width 0.3s ease;
+  }
+
+  .ai-featured-collection__progress-fill-2-{{ ai_gen_id }} {
+    background-color: {{ block.settings.progress_fill_color_2 }};
+  }
+
+  .ai-featured-collection__price-{{ ai_gen_id }} {
+    font-size: {{ block.settings.price_size }}px;
+    color: {{ block.settings.price_color }};
+    font-weight: 700;
+  }
+
+  .ai-featured-collection__price--compare-{{ ai_gen_id }} {
+    text-decoration: line-through;
+    opacity: 0.6;
+    margin-right: 8px;
+  }
+
+  .ai-featured-collection__empty-state-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 40px 20px;
+    color: #666;
+    font-size: 14px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-featured-collection-{{ ai_gen_id }} {
+      width: 100%;
+    }
+
+    .ai-featured-collection__grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+    }
+
+    .ai-featured-collection__heading-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.heading_size }}px * 0.8);
+    }
+  }
+{% endstyle %}
+
+<featured-collection-{{ ai_gen_id }} class="ai-featured-collection-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  {% if block.settings.heading != blank %}
+    <div class="ai-featured-collection__header-{{ ai_gen_id }}">
+      <h2 class="ai-featured-collection__heading-{{ ai_gen_id }}">{{ block.settings.heading }}</h2>
+    </div>
+  {% endif %}
+
+  {% if block.settings.collection != blank %}
+    <div class="ai-featured-collection__grid-{{ ai_gen_id }}">
+      {% for product in block.settings.collection.products limit: block.settings.products_to_show %}
+        <a href="{{ product.url }}" class="ai-featured-collection__card-{{ ai_gen_id }}">
+          <div class="ai-featured-collection__image-wrapper-{{ ai_gen_id }}">
+            {% if product.featured_image %}
+              <img
+                src="{{ product.featured_image | image_url: width: 600 }}"
+                alt="{{ product.featured_image.alt | escape }}"
+                class="ai-featured-collection__image-{{ ai_gen_id }}"
+                loading="lazy"
+                width="600"
+                height="600"
+              >
+            {% else %}
+              <div class="ai-featured-collection__image-placeholder-{{ ai_gen_id }}">
+                {{ 'product-1' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="ai-featured-collection__info-{{ ai_gen_id }}">
+            <h3 class="ai-featured-collection__title-{{ ai_gen_id }}">{{ product.title }}</h3>
+
+            <div class="ai-featured-collection__progress-bars-{{ ai_gen_id }}">
+              {% if block.settings.show_progress_1 %}
+                <div class="ai-featured-collection__progress-item-{{ ai_gen_id }}">
+                  <div class="ai-featured-collection__progress-header-{{ ai_gen_id }}">
+                    <span class="ai-featured-collection__progress-label-{{ ai_gen_id }}">
+                      {{ block.settings.progress_1_label }}
+                    </span>
+                    <span class="ai-featured-collection__progress-value-{{ ai_gen_id }}">
+                      {{ block.settings.progress_1_value }}%
+                    </span>
+                  </div>
+                  <div class="ai-featured-collection__progress-bar-{{ ai_gen_id }}">
+                    <div
+                      class="ai-featured-collection__progress-fill-{{ ai_gen_id }}"
+                      style="width: {{ block.settings.progress_1_value }}%;"
+                    ></div>
+                  </div>
+                </div>
+              {% endif %}
+
+              {% if block.settings.show_progress_2 %}
+                <div class="ai-featured-collection__progress-item-{{ ai_gen_id }}">
+                  <div class="ai-featured-collection__progress-header-{{ ai_gen_id }}">
+                    <span class="ai-featured-collection__progress-label-{{ ai_gen_id }}">
+                      {{ block.settings.progress_2_label }}
+                    </span>
+                    <span class="ai-featured-collection__progress-value-{{ ai_gen_id }}">
+                      {{ block.settings.progress_2_value }}%
+                    </span>
+                  </div>
+                  <div class="ai-featured-collection__progress-bar-{{ ai_gen_id }}">
+                    <div
+                      class="ai-featured-collection__progress-fill-{{ ai_gen_id }} ai-featured-collection__progress-fill-2-{{ ai_gen_id }}"
+                      style="width: {{ block.settings.progress_2_value }}%;"
+                    ></div>
+                  </div>
+                </div>
+              {% endif %}
+            </div>
+
+            <div class="ai-featured-collection__price-{{ ai_gen_id }}">
+              {% if product.compare_at_price > product.price %}
+                <span class="ai-featured-collection__price--compare-{{ ai_gen_id }}">
+                  {{ product.compare_at_price | money }}
+                </span>
+              {% endif %}
+              {{ product.price | money }}
+            </div>
+          </div>
+        </a>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="ai-featured-collection__empty-state-{{ ai_gen_id }}">
+      Next, select a collection to display products
+    </div>
+  {% endif %}
+</featured-collection-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class FeaturedCollection{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.style.display = 'block';
+      }
+    }
+
+    customElements.define('featured-collection-{{ ai_gen_id }}', FeaturedCollection{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Featured collection",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "label": "Products to show",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "header",
+      "content": "Heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Featured collection"
+    },
+    {
+      "type": "range",
+      "id": "heading_size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Heading size",
+      "default": 32
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color",
+      "default": "#1b1b1b"
+    },
+    {
+      "type": "select",
+      "id": "heading_alignment",
+      "label": "Heading alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "heading_spacing",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Heading spacing",
+      "default": 30
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "min": 10,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Grid gap",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "Section padding",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Product card"
+    },
+    {
+      "type": "color",
+      "id": "card_background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_padding",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "label": "Card padding",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Card border radius",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "image_border_radius",
+      "min": 0,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Image border radius",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "image_spacing",
+      "min": 8,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Image spacing",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "info_spacing",
+      "min": 8,
+      "max": 24,
+      "step": 2,
+      "unit": "px",
+      "label": "Info spacing",
+      "default": 12
+    },
+    {
+      "type": "header",
+      "content": "Product title"
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Title size",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "title_color",
+      "label": "Title color",
+      "default": "#161616"
+    },
+    {
+      "type": "header",
+      "content": "Progress bar 1"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_1",
+      "label": "Show progress bar 1",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "progress_1_label",
+      "label": "Label",
+      "default": "Durability"
+    },
+    {
+      "type": "range",
+      "id": "progress_1_value",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Value",
+      "default": 85
+    },
+    {
+      "type": "header",
+      "content": "Progress bar 2"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_2",
+      "label": "Show progress bar 2",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "progress_2_label",
+      "label": "Label",
+      "default": "Performance"
+    },
+    {
+      "type": "range",
+      "id": "progress_2_value",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "label": "Value",
+      "default": 90
+    },
+    {
+      "type": "header",
+      "content": "Progress bar style"
+    },
+    {
+      "type": "range",
+      "id": "progress_gap",
+      "min": 4,
+      "max": 16,
+      "step": 2,
+      "unit": "px",
+      "label": "Gap between bars",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "progress_height",
+      "min": 4,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "label": "Bar height",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "progress_border_radius",
+      "min": 0,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "label": "Bar border radius",
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "progress_label_size",
+      "min": 10,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "label": "Label size",
+      "default": 12
+    },
+    {
+      "type": "color",
+      "id": "progress_label_color",
+      "label": "Label color",
+      "default": "#666666"
+    },
+    {
+      "type": "color",
+      "id": "progress_bg_color",
+      "label": "Bar background",
+      "default": "#e0e0e0"
+    },
+    {
+      "type": "color",
+      "id": "progress_fill_color",
+      "label": "Bar 1 fill color",
+      "default": "#00a87b"
+    },
+    {
+      "type": "color",
+      "id": "progress_fill_color_2",
+      "label": "Bar 2 fill color",
+      "default": "#3F72E5"
+    },
+    {
+      "type": "header",
+      "content": "Price"
+    },
+    {
+      "type": "range",
+      "id": "price_size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "label": "Price size",
+      "default": 18
+    },
+    {
+      "type": "color",
+      "id": "price_color",
+      "label": "Price color",
+      "default": "#161616"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Featured collection"
+    }
+  ]
+}
+{% endschema %}

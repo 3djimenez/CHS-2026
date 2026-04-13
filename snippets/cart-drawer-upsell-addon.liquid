@@ -1,0 +1,228 @@
+{%- if products != blank -%}
+  <div class="cart-drawer-upsell-addon" id="CartDrawerUpsell-{{ section_id }}">
+    {%- if heading != blank -%}
+      <div class="cart-drawer-upsell-addon__heading">
+        {{ heading }}
+      </div>
+    {%- endif -%}
+
+    <div class="cart-drawer-upsell-addon__list" data-section-id="{{ section_id }}">
+      {%- for card_product in products -%}
+        <div class="cart-drawer-upsell-addon__item" data-product-id="{{ card_product.id }}">
+          <label class="cart-drawer-upsell-addon__label">
+            <input
+              type="checkbox"
+              class="cart-drawer-upsell-addon__checkbox sr-only option-checkbox"
+              data-product-id="{{ card_product.id }}"
+            >
+            <span class="cart-drawer-upsell-addon__checkbox-ui option-checkbox-checkbox"></span>
+
+            <div class="cart-drawer-upsell-addon__content">
+              <div class="cart-drawer-upsell-addon__image">
+                {%- if card_product.featured_media != blank -%}
+                  {% assign featured_media = card_product.featured_media %}
+                  {% assign img_width = 90 %}
+                  {% assign img_height = img_width | divided_by: featured_media.aspect_ratio | ceil %}
+
+                  {% render 'responsive-image',
+                    image: featured_media,
+                    widths: '90,180',
+                    sizes: '90px',
+                    width: img_width,
+                    height: img_height,
+                    class: 'variant-image'
+                  %}
+                {%- endif -%}
+
+                <script type="application/json" class="variant-images-json">
+                  {
+                    {%- assign first_variant_image = true -%}
+                    {%- for variant in card_product.variants -%}
+                      {%- if variant.featured_image -%}
+                        {%- unless first_variant_image -%},{%- endunless -%}
+                        "{{ variant.id }}": {
+                          "url": "{{ variant.featured_image | image_url: width: 90 }}",
+                          "alt": "{{ variant.featured_image.alt | escape }}"
+                        }
+                        {%- assign first_variant_image = false -%}
+                      {%- endif -%}
+                    {%- endfor -%}
+                  }
+                </script>
+              </div>
+
+              <div class="cart-drawer-upsell-addon__text">
+                <div class="cart-drawer-upsell-addon__title">
+                  {{ card_product.title | escape }}
+                </div>
+
+                <div class="cart-drawer-upsell-addon__price-wrap">
+                  <span
+                    class="cart-drawer-upsell-addon__price option-price{% if card_product.compare_at_price > card_product.price %} price--on-sale{% endif %}"
+                    data-product-price="{{ card_product.price }}"
+                    data-product-compare-price="{{ card_product.compare_at_price }}"
+                  >
+                    {%- if card_product.compare_at_price > card_product.price -%}
+                      <span class="price-current">{{ card_product.price | money }}</span>
+                      <s class="price-compare">{{ card_product.compare_at_price | money }}</s>
+                    {%- else -%}
+                      <span class="price-current">{{ card_product.price | money }}</span>
+                    {%- endif -%}
+                  </span>
+
+                  {%- unless card_product.has_only_default_variant -%}
+                    <div class="cart-drawer-upsell-addon__variant-select-wrap variant-select-wrapper">
+                      <div class="select">
+                        <select
+                          class="cart-drawer-upsell-addon__variant-select select__select variant-select"
+                          data-product-id="{{ card_product.id }}"
+                          name="variant_id_{{ card_product.id }}"
+                        >
+                          {%- for variant in card_product.variants -%}
+                            <option
+                              value="{{ variant.id }}"
+                              data-price="{{ variant.price }}"
+                              data-compare-price="{{ variant.compare_at_price }}"
+                              data-available="{{ variant.available }}"
+                              {% if forloop.first %}selected{% endif %}
+                              {% unless variant.available %}disabled{% endunless %}
+                            >
+                              {{ variant.title }}
+                              {% if variant.available %} - {{ variant.price | money }}{% endif %}
+                              {% unless variant.available %} - {{ 'products.product.sold_out' | t }}{% endunless %}
+                            </option>
+                          {%- endfor -%}
+                        </select>
+                        {% render 'icon-caret' %}
+                      </div>
+                    </div>
+                  {%- else -%}
+                    <input
+                      type="hidden"
+                      class="selected-variant-id"
+                      value="{{ card_product.first_available_variant.id }}"
+                    >
+                  {%- endunless -%}
+                </div>
+              </div>
+            </div>
+          </label>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  <style>
+    #CartDrawerUpsell-{{ section_id }} {
+      margin-top: 0;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__heading {
+      margin: 0 0 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__list {
+      display: grid;
+      gap: 12px;
+      margin-bottom:80px;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__item {
+      width: 100%;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__label {
+      display: flex;
+      width: 100%;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__checkbox-ui,
+    #CartDrawerUpsell-{{ section_id }} .option-checkbox-checkbox {
+      width: 20px;
+      min-width: 20px;
+      height: 20px;
+      border: 1px solid currentColor;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 3px;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .option-checkbox:checked + .cart-drawer-upsell-addon__checkbox-ui::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: currentColor;
+      display: block;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__content {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      min-width: 0;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__image {
+      width: 72px;
+      min-width: 72px;
+      flex: 0 0 72px;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__image img,
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__image .variant-image {
+      width: 72px !important;
+      height: 72px !important;
+      object-fit: cover;
+      display: block;
+      border-radius: 8px;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__title {
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__price-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__price {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      line-height: 1.2;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .price-compare {
+      opacity: 0.65;
+    }
+
+    #CartDrawerUpsell-{{ section_id }} .cart-drawer-upsell-addon__variant-select-wrap,
+    #CartDrawerUpsell-{{ section_id }} .select,
+    #CartDrawerUpsell-{{ section_id }} .variant-select {
+      width: 100%;
+    }
+  </style>
+{%- endif -%}

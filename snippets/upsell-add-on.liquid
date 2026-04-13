@@ -1,0 +1,435 @@
+{%- if block.settings.products != blank -%}
+  <script src="{{ 'upsell-add-on.js' | asset_url }}" defer></script>
+
+  {% liquid
+    assign current_product_id = product.id
+    assign list_products = block.settings.products
+
+    assign _ua_heading_color = ua_heading_color | default: block.settings.heading_color
+    assign _ua_heading_font_size = ua_heading_font_size | default: block.settings.heading_font_size
+    assign _ua_heading_font_size_mobile = ua_heading_font_size_mobile | default: block.settings.heading_font_size_mobile
+    assign _ua_heading_font_weight = ua_heading_font_weight | default: block.settings.heading_font_weight
+    assign _ua_heading_text_transform = ua_heading_text_transform | default: block.settings.heading_text_transform
+    assign _ua_heading_letter_spacing = ua_heading_letter_spacing | default: block.settings.heading_letter_spacing
+
+    assign _ua_box_bg = ua_box_bg | default: block.settings.background_color | default: block.settings.box_bg
+    assign _ua_box_border_color = ua_box_border_color | default: block.settings.border_color | default: block.settings.box_border_color
+    assign _ua_box_border_width = ua_box_border_width | default: block.settings.border_width | default: block.settings.box_border_width
+    assign _ua_box_radius = ua_box_radius | default: block.settings.border_radius | default: block.settings.box_radius
+    assign _ua_box_radius_mobile = ua_box_radius_mobile | default: block.settings.border_radius_mobile | default: block.settings.box_radius_mobile
+
+    assign _ua_padding_top = ua_padding_top | default: block.settings.padding_top
+    assign _ua_padding_right = ua_padding_right | default: block.settings.padding_right
+    assign _ua_padding_bottom = ua_padding_bottom | default: block.settings.padding_bottom
+    assign _ua_padding_left = ua_padding_left | default: block.settings.padding_left
+
+    assign _ua_padding_top_mobile = ua_padding_top_mobile | default: block.settings.padding_top_mobile
+    assign _ua_padding_right_mobile = ua_padding_right_mobile | default: block.settings.padding_right_mobile
+    assign _ua_padding_bottom_mobile = ua_padding_bottom_mobile | default: block.settings.padding_bottom_mobile
+    assign _ua_padding_left_mobile = ua_padding_left_mobile | default: block.settings.padding_left_mobile
+
+    assign _ua_margin_top = ua_margin_top | default: block.settings.margin_top
+    assign _ua_margin_bottom = ua_margin_bottom | default: block.settings.margin_bottom
+    assign _ua_margin_top_mobile = ua_margin_top_mobile | default: block.settings.margin_top_mobile
+    assign _ua_margin_bottom_mobile = ua_margin_bottom_mobile | default: block.settings.margin_bottom_mobile
+
+    assign _ua_gap = ua_gap | default: block.settings.gap
+    assign _ua_gap_mobile = ua_gap_mobile | default: block.settings.gap_mobile
+
+    assign _ua_product_title_color = ua_product_title_color | default: block.settings.product_title_color
+    assign _ua_product_title_size = ua_product_title_size | default: block.settings.product_title_size
+    assign _ua_product_title_size_mobile = ua_product_title_size_mobile | default: block.settings.product_title_size_mobile
+    assign _ua_product_title_weight = ua_product_title_weight | default: block.settings.product_title_weight
+
+    assign _ua_price_color = ua_price_color | default: block.settings.price_color
+    assign _ua_price_size = ua_price_size | default: block.settings.price_font_size | default: block.settings.price_size
+    assign _ua_price_size_mobile = ua_price_size_mobile | default: block.settings.price_font_size_mobile | default: block.settings.price_size_mobile
+    assign _ua_price_weight = ua_price_weight | default: block.settings.price_font_weight | default: block.settings.price_weight
+
+    assign _ua_checkbox_size = ua_checkbox_size | default: block.settings.checkbox_size
+    assign _ua_checkbox_size_mobile = ua_checkbox_size_mobile | default: block.settings.checkbox_size_mobile
+    assign _ua_checkbox_border_color = ua_checkbox_border_color | default: block.settings.checkbox_border_color
+    assign _ua_checkbox_bg = ua_checkbox_bg | default: block.settings.checkbox_bg
+    assign _ua_checkbox_checked_bg = ua_checkbox_checked_bg | default: block.settings.checkbox_checked_bg
+    assign _ua_checkbox_checked_color = ua_checkbox_checked_color | default: block.settings.checkbox_checked_color
+    assign _ua_checkbox_radius = ua_checkbox_radius | default: block.settings.checkbox_radius
+
+    assign _ua_image_size = ua_image_size | default: block.settings.image_size
+    assign _ua_image_size_mobile = ua_image_size_mobile | default: block.settings.image_size_mobile
+    assign _ua_image_radius = ua_image_radius | default: block.settings.image_radius
+
+    assign _ua_enable_shadow = ua_enable_shadow | default: block.settings.enable_shadow
+    assign _ua_hide_on_desktop = ua_hide_on_desktop | default: block.settings.hide_on_desktop
+    assign _ua_hide_on_mobile = ua_hide_on_mobile | default: block.settings.hide_on_mobile
+    assign _ua_custom_css = ua_custom_css | default: block.settings.custom_css
+    assign _ua_custom_class = ua_custom_class | default: block.settings.custom_class
+  %}
+
+  <style>
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} {
+      --ua-heading-color: {{ _ua_heading_color }};
+      --ua-heading-size: {{ _ua_heading_font_size }}px;
+      --ua-heading-weight: {{ _ua_heading_font_weight }};
+      --ua-heading-transform: {{ _ua_heading_text_transform }};
+      --ua-heading-letter-spacing: {{ _ua_heading_letter_spacing }}px;
+      --ua-box-bg: {{ _ua_box_bg }};
+      --ua-box-border-color: {{ _ua_box_border_color }};
+      --ua-box-border-width: {{ _ua_box_border_width }}px;
+      --ua-box-radius: {{ _ua_box_radius }}px;
+      --ua-padding-top: {{ _ua_padding_top }}px;
+      --ua-padding-right: {{ _ua_padding_right }}px;
+      --ua-padding-bottom: {{ _ua_padding_bottom }}px;
+      --ua-padding-left: {{ _ua_padding_left }}px;
+      --ua-margin-top: {{ _ua_margin_top }}px;
+      --ua-margin-bottom: {{ _ua_margin_bottom }}px;
+      --ua-gap: {{ _ua_gap }}px;
+      --ua-product-title-color: {{ _ua_product_title_color }};
+      --ua-product-title-size: {{ _ua_product_title_size }}px;
+      --ua-product-title-weight: {{ _ua_product_title_weight }};
+      --ua-price-color: {{ _ua_price_color }};
+      --ua-price-size: {{ _ua_price_size }}px;
+      --ua-price-weight: {{ _ua_price_weight }};
+      --ua-checkbox-size: {{ _ua_checkbox_size }}px;
+      --ua-checkbox-border-color: {{ _ua_checkbox_border_color }};
+      --ua-checkbox-bg: {{ _ua_checkbox_bg }};
+      --ua-checkbox-checked-bg: {{ _ua_checkbox_checked_bg }};
+      --ua-checkbox-checked-color: {{ _ua_checkbox_checked_color }};
+      --ua-checkbox-radius: {{ _ua_checkbox_radius }}px;
+      --ua-image-size: {{ _ua_image_size }}px;
+      --ua-image-radius: {{ _ua_image_radius }}px;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} {
+      background: var(--ua-box-bg);
+      border: var(--ua-box-border-width) solid var(--ua-box-border-color);
+      border-radius: var(--ua-box-radius);
+      padding: var(--ua-padding-top) var(--ua-padding-right) var(--ua-padding-bottom) var(--ua-padding-left);
+      margin-top: var(--ua-margin-top);
+      margin-bottom: var(--ua-margin-bottom);
+      width: 100%;
+      {% if _ua_enable_shadow %}
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      {% endif %}
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .upsell-addon__heading {
+      color: var(--ua-heading-color);
+      font-size: var(--ua-heading-size);
+      font-weight: var(--ua-heading-weight);
+      text-transform: var(--ua-heading-transform);
+      letter-spacing: var(--ua-heading-letter-spacing);
+      line-height: 1.3;
+      margin: 0 0 var(--ua-gap) 0;
+      display: inline-block;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} upsell-add-on {
+      display: grid;
+      width: 100%;
+      gap: var(--ua-gap);
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-item {
+      width: 100%;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-label {
+      display: flex;
+      width: 100%;
+      align-items: flex-start;
+      gap: var(--ua-gap);
+      cursor: pointer;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-checkbox {
+      position: absolute !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: 0 !important;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-checkbox-checkbox {
+      width: var(--ua-checkbox-size);
+      min-width: var(--ua-checkbox-size);
+      height: var(--ua-checkbox-size);
+      border: 1px solid var(--ua-checkbox-border-color);
+      background: var(--ua-checkbox-bg);
+      border-radius: var(--ua-checkbox-radius);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-sizing: border-box;
+      margin-top: 2px;
+      transition: all 0.25s ease;
+      flex: 0 0 auto;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-checkbox:checked + .option-checkbox-checkbox {
+      background: var(--ua-checkbox-checked-bg);
+      border-color: var(--ua-checkbox-checked-bg);
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-checkbox:checked + .option-checkbox-checkbox::after {
+      content: "";
+      width: 5px;
+      height: 9px;
+      border: solid var(--ua-checkbox-checked-color);
+      border-width: 0 2px 2px 0;
+      transform: rotate(45deg);
+      display: block;
+      margin-top: -1px;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-text {
+      display: flex;
+      gap: var(--ua-gap);
+      align-items: flex-start;
+      flex-direction: row;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-image {
+      width: var(--ua-image-size);
+      min-width: var(--ua-image-size);
+      flex: 0 0 var(--ua-image-size);
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-image img,
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-image .variant-image,
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-image picture img {
+      width: var(--ua-image-size) !important;
+      height: var(--ua-image-size) !important;
+      object-fit: cover;
+      border-radius: var(--ua-image-radius);
+      display: block;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-text-inner {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-title {
+      color: var(--ua-product-title-color);
+      font-size: var(--ua-product-title-size);
+      font-weight: var(--ua-product-title-weight);
+      line-height: 1.3;
+      text-decoration: none;
+      margin-bottom: 4px;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-price-wrapper {
+      display: flex;
+      gap: 6px;
+      flex-direction: column;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-price,
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-price .price-current,
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-price .price-compare {
+      color: var(--ua-price-color);
+      font-size: var(--ua-price-size);
+      font-weight: var(--ua-price-weight);
+      line-height: 1.3;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .option-price .price-compare {
+      opacity: 0.7;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .variant-select-wrapper {
+      width: 100%;
+      margin-top: 6px;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .variant-select-wrapper .select {
+      width: 100%;
+      position: relative;
+    }
+
+    #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} .variant-select {
+      width: 100%;
+    }
+
+    {% if _ua_hide_on_desktop %}
+      @media screen and (min-width: 750px) {
+        #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} {
+          display: none !important;
+        }
+      }
+    {% endif %}
+
+    @media screen and (max-width: 749px) {
+      #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} {
+        --ua-heading-size: {{ _ua_heading_font_size_mobile }}px;
+        --ua-box-radius: {{ _ua_box_radius_mobile }}px;
+        --ua-padding-top: {{ _ua_padding_top_mobile }}px;
+        --ua-padding-right: {{ _ua_padding_right_mobile }}px;
+        --ua-padding-bottom: {{ _ua_padding_bottom_mobile }}px;
+        --ua-padding-left: {{ _ua_padding_left_mobile }}px;
+        --ua-margin-top: {{ _ua_margin_top_mobile }}px;
+        --ua-margin-bottom: {{ _ua_margin_bottom_mobile }}px;
+        --ua-gap: {{ _ua_gap_mobile }}px;
+        --ua-product-title-size: {{ _ua_product_title_size_mobile }}px;
+        --ua-price-size: {{ _ua_price_size_mobile }}px;
+        --ua-checkbox-size: {{ _ua_checkbox_size_mobile }}px;
+        --ua-image-size: {{ _ua_image_size_mobile }}px;
+      }
+
+      {% if _ua_hide_on_mobile %}
+        #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} {
+          display: none !important;
+        }
+      {% endif %}
+    }
+
+    {% if _ua_custom_css != blank %}
+      #MainProduct-{{ section.id }} .upsell-addon--{{ block.id }} {
+        {{ _ua_custom_css }}
+      }
+    {% endif %}
+  </style>
+
+  <div
+    class="product__upsell-add-on product__info-inner upsell-addon--{{ block.id }}{% if _ua_custom_class != blank %} {{ _ua_custom_class }}{% endif %}"
+    {{ block.shopify_attributes }}
+  >
+    {% if block.settings.heading != blank %}
+      <div class="upsell-addon__heading">
+        {{ block.settings.heading }}
+      </div>
+    {% endif %}
+
+    <upsell-add-on data-section-id="{{ section.id }}">
+      {%- for card_product in list_products -%}
+        {%- if card_product.id != current_product_id -%}
+          <div class="option-item" data-product-id="{{ card_product.id }}">
+            <div class="option-label" data-upsell-toggle>
+              <input
+                type="checkbox"
+                name="upsell_{{ card_product.id }}"
+                value="{{ card_product.id }}"
+                class="option-checkbox"
+                data-product-id="{{ card_product.id }}"
+              >
+              <span class="option-checkbox-checkbox"></span>
+
+              <div class="option-text">
+                <div class="option-image">
+                  {%- if card_product.media.size > 0 -%}
+                    {% assign widths = '90,180' %}
+                    {% assign card_featured_media = card_product.featured_media %}
+                    {% if card_featured_media != blank %}
+                      {% assign height = 90 | divided_by: card_featured_media.aspect_ratio | ceil %}
+                    {% else %}
+                      {% assign height = 90 %}
+                    {% endif %}
+
+                    {% render 'responsive-image',
+                      image: card_product.featured_media,
+                      widths: widths,
+                      sizes: '90px',
+                      width: 90,
+                      height: height,
+                      class: 'variant-image'
+                    %}
+
+                    <script type="application/json" class="variant-images-json">
+                      {
+                        {%- assign first_variant_image = true -%}
+                        {%- for variant in card_product.variants -%}
+                          {%- if variant.featured_image -%}
+                            {%- unless first_variant_image -%},{%- endunless -%}
+                            "{{ variant.id }}": {
+                              "url": "{{ variant.featured_image | image_url: width: 90 }}",
+                              "alt": "{{ variant.featured_image.alt | escape }}"
+                            }
+                            {%- assign first_variant_image = false -%}
+                          {%- endif -%}
+                        {%- endfor -%}
+                      }
+                    </script>
+                  {%- else -%}
+                    {%- render 'placeholder-image', product_placeholder: 'product-1' -%}
+                  {%- endif %}
+                </div>
+
+                <div class="option-text-inner">
+                  <div class="option-title">
+                    {{ card_product.title | escape }}
+                  </div>
+
+                  <div class="option-price-wrapper">
+                    <span
+                      class="option-price{% if card_product.compare_at_price > card_product.price %} price--on-sale{% endif %}"
+                      data-product-price="{{ card_product.price }}"
+                      data-product-compare-price="{{ card_product.compare_at_price }}"
+                    >
+                      {%- if card_product.compare_at_price > card_product.price -%}
+                        <span class="price-current price-item price-item--sale price-item--last">{{ card_product.price | money }}</span>
+                        <s class="price-compare price--on-sale price-item--regular">{{ card_product.compare_at_price | money }}</s>
+                      {%- else -%}
+                        <span class="price-current price-item price-item--regular">{{ card_product.price | money }}</span>
+                      {%- endif %}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {%- unless card_product.has_only_default_variant -%}
+              <div class="variant-select-wrapper">
+                <div class="select">
+                  <select
+                    id="Variant-{{ card_product.id }}"
+                    class="select__select variant-select"
+                    data-product-id="{{ card_product.id }}"
+                    name="variant_id_{{ card_product.id }}"
+                  >
+                    {%- for variant in card_product.variants -%}
+                      <option
+                        value="{{ variant.id }}"
+                        data-price="{{ variant.price }}"
+                        data-compare-price="{{ variant.compare_at_price }}"
+                        data-available="{{ variant.available }}"
+                        {% if forloop.first %}selected{% endif %}
+                        {% unless variant.available %}disabled{% endunless %}
+                      >
+                        {{ variant.title }}
+                        {% if variant.available %} - {{ variant.price | money }}{% endif %}
+                        {% unless variant.available %} - {{ 'products.product.sold_out' | t }}{% endunless %}
+                      </option>
+                    {%- endfor -%}
+                  </select>
+                  {% render 'icon-caret' %}
+                </div>
+              </div>
+            {%- else -%}
+              <input
+                type="hidden"
+                class="selected-variant-id"
+                name="variant_id_{{ card_product.id }}"
+                value="{{ card_product.first_available_variant.id }}"
+              >
+            {%- endunless %}
+
+            <input
+              type="hidden"
+              class="upsell-line-item-input"
+              form="product-form-{{ section.id }}"
+              disabled
+            >
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+    </upsell-add-on>
+  </div>
+{%- endif -%}

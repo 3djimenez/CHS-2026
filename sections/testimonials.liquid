@@ -1,0 +1,591 @@
+
+
+{%- liquid
+  assign testimonial_type = section.settings.testimonial_type
+  assign content_alignment = section.settings.content_alignment
+  assign show_arrows = section.settings.show_arrows
+  assign column_gap = '16rem'
+  assign auto_rotate= section.settings.auto_rotate
+  assign change_slides_speed = section.settings.change_slides_speed | append:'000'
+  assign arrows = false
+  assign dots = false
+  if section.blocks.size > 1 and show_arrows
+    assign arrows = true
+    assign dots = true
+  endif
+  
+-%}
+{%- capture animate_slide_in -%}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}{%- endcapture -%}
+
+<div class="isolate section-testimonials-slider section-padding section-bg" {% render 'section-properties' %}>
+    <div class="{{ section.settings.section_width }}" >
+      {% render 'section-header', layout_header: section.settings.layout, subheading: section.settings.subheading, heading: section.settings.heading, description: section.settings.description, class:"header-testimonials", heading_size: section.settings.heading_size_section, heading_tag: section.settings.heading_tag %}
+        {%- if testimonial_type == 'focused' -%}
+          {{ 'testimonials-slider.css' | asset_url | stylesheet_tag }}
+          {%- capture data_splide -%}
+            {"type":"loop", "perPage":1, "arrows":{{ arrows }}, "pauseOnHover":true,"pauseOnFocus":true, "gap": "{{ column_gap }}","padding":"30%","focus":"center", "pagination":{{ dots }},"autoplay": {{ auto_rotate }}, "interval": {{ change_slides_speed }}, "updateOnMove":true, "breakpoints":{"640": {"perPage":1, "arrows":{{ arrows }}, "gap": "2rem", "padding":"10%", "perMove": 1 }}}
+          {%- endcapture -%}
+          <div class="testimonials-slider-wrapper" style="--column-gap:{{ column_gap }};">
+            <splide-carousel>
+              <div id="testimonials-{{ section.id }}"
+                class="splide-slider splide testimonials-slider" 
+                data-splide='{{ data_splide }}' 
+                aria-labelledby="testimonials">
+                  <div class="splide__track">
+                      <div class="splide__list">
+                        {%- for block in section.blocks -%}
+                          <div class="splide__slide" data-splide-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                            <div class="testimonials__item {{ animate_slide_in }}"  {% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order:{{ forloop.index }};" {% endif %}>
+                              <div class="testimonials__quote text-{{ content_alignment }}">
+                                {%- if block.settings.image != blank -%}
+                                  {% render 'responsive-image', image: block.settings.image, image_aspect_ratio : block.settings.media_size, wrapper_class :'responsive-image mb-6'%}
+                                {%- endif -%}
+                                {%- if block.settings.product != blank -%}
+                                  <div class="mb-6">
+                                  <a href="{{ block.settings.product.url }}" class="link body-2 ">
+                                    {{ block.settings.product.title }}
+                                  </a>
+                                  </div>
+                                {%- endif -%}
+                                {%- if section.settings.show_rating -%}
+                                    <div class="rating-star !mb-6" style="--rating: {{ block.settings.rating }}; --rating-max: 5.0; --rating-decimal: 0; --percent: {{ block.settings.rating | divided_by: 5.0 | times: 100 |  append: '%' }}">
+                                  </div>
+                                {%- endif -%}
+                                {%- if block.settings.text != blank -%}
+                                  <div class="testimonials__quote-text {{ section.settings.content_size }}">
+                                    {{ block.settings.text }}
+                                  </div>
+                                {%- endif -%}
+                                <div class="testimonials__quote-bio flex flex-row items-center justify-{{ content_alignment }} mt-10 gap-x-8">
+                                  {%- if block.settings.avatar != blank -%}
+                                    <div class="testimonials__quote-avatar basis-32">
+                                      {{- block.settings.avatar | image_url: width:160 | image_tag: sizes: '80px', widths: '80,160', loading: 'lazy', class:'size-32 rounded-full object-cover' -}}
+                                    </div>
+                                  {%- endif -%}
+                                  <div class="testimonials__quote-info {% if block.settings.avatar != blank %} text-left {% else %} text-{{ content_alignment }} {% endif %}">
+                                    {% if block.settings.name != blank %}
+                                      <div class="testimonials__quote-name">{{ block.settings.name }}</div>
+                                    {% endif %}
+                                    {%- if block.settings.position != blank -%}
+                                      <div class="testimonials__quote-position text-size-tiny opacity-70">{{ block.settings.position }}</div>
+                                    {%- endif -%}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        {% endfor %}
+                      </div>
+                      {%- if arrows -%}
+                        <div class="splide__arrows splide__arrows--ltr no-js-hidden">
+                          <button
+                              class="splide__arrow splide__arrow--prev "
+                              type="button"
+                          >
+                          {% render 'icon-arrow-right' %}
+                          </button>
+                        {%- endif -%}
+                        {%- if dots -%}
+                          <ul class="splide__pagination"></ul>
+                        {%- endif -%}
+                        {%- if arrows -%}
+                          <button
+                              class="splide__arrow splide__arrow--next "
+                              type="button"
+                          >
+                          {% render 'icon-arrow-right' %}
+                          </button>
+                      </div>
+                      {%- endif -%}
+                      
+                  </div>
+              </div>
+            </splide-carousel>
+          </div>
+        {%- else -%}
+          {{ 'testimonials-with-image.css' | asset_url | stylesheet_tag }}
+          {%- capture data_splide -%}
+            {"type":"fade","rewind":true, "perPage":1, "arrows": {{ arrows }}, "pauseOnHover":true,"pauseOnFocus":true, "pagination":false,"autoplay": {{ auto_rotate }}, "interval": {{ change_slides_speed }}, "updateOnMove":true, "speed": 600}
+          {%- endcapture -%}
+          {% liquid
+            assign image_placement = 'left'
+            if testimonial_type == 'image_right'
+              assign image_placement = 'right'
+            endif 
+          %}
+          <div class="testimonials-slider-wrapper" style="--column-gap:{{ column_gap }};">
+            <splide-carousel>
+              <div id="testimonials-{{ section.id }}"
+                  class="splide-slider splide block testimonials-with-image-slider testimonials-with-image-{{ image_placement }}" 
+                  data-splide='{{ data_splide }}' 
+                  aria-labelledby="testimonials">
+                    <div class="splide__track">
+                        <div class="splide__list">
+                          {%- for block in section.blocks -%}
+                            <div class="splide__slide" data-splide-index="{{ forloop.index0 }}" {{ block.shopify_attributes }}>
+                              <div class="testimonials-with-image__item {{ animate_slide_in }}"  {% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order:{{ forloop.index }};" {% endif %}>
+                                <div class="testimonials-with-image__quote grid grid-cols-1 md:grid-cols-2 items-{{ section.settings.vertical_alignment }}">
+                                  
+                                  <div class="testimonials-with-image__quote-left py-14 text-{{ content_alignment }}">
+                                    {%- if section.settings.show_rating -%}
+                                        <div class="rating-star !mb-8" style="--rating: {{ block.settings.rating }}; --rating-max: 5.0; --rating-decimal: 0; --percent: {{ block.settings.rating | divided_by: 5.0 | times: 100 |  append: '%' }};--transition-delay: 0.1s;">
+                                      </div>
+                                    {%- endif -%}
+                                    {%- if block.settings.text != blank -%}
+                                      <div class="testimonials-with-image__quote-text {{ section.settings.content_size }}" style="--transition-delay: 0.2s;">
+                                        {{ block.settings.text }}
+                                      </div>
+                                    {%- endif -%}
+                                    <div class="testimonials-with-image__quote-bio mt-10" style="--transition-delay: 0.3s;">
+                                      <div class="testimonials__quote-bio flex flex-row items-center justify-{{ content_alignment }} mt-10 gap-x-8">
+                                        {%- if block.settings.avatar != blank -%}
+                                          <div class="testimonials__quote-avatar basis-32">
+                                            {{- block.settings.avatar | image_url: width:160 | image_tag: sizes: '80px', widths: '80,160', loading: 'lazy', class:'size-32 rounded-full object-cover' -}}
+                                          </div>
+                                        {%- endif -%}
+                                        <div class="testimonials-with-image__quote-info {% if block.settings.avatar != blank %} text-left {% else %} text-{{ content_alignment }} {% endif %}">
+                                          {% if block.settings.name != blank %}
+                                            <div class="testimonials-with-image__quote-name">{{ block.settings.name }}</div>
+                                          {% endif %}
+                                          {%- if block.settings.position != blank -%}
+                                            <div class="testimonials-with-image__quote-position text-size-tiny opacity-70">{{ block.settings.position }}</div>
+                                          {%- endif -%}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="testimonials-with-image__image {% if image_placement == 'right' %}  md:pl-36 {% else %} md:pr-36 md:-order-1 {% endif %}">
+                                    {%- if block.settings.image != blank -%}
+                                        {% render 'responsive-image', image: block.settings.image, image_aspect_ratio : block.settings.media_size %}
+                                    {%- else -%}
+                                      {% render 'placeholder-image', image_placeholder : 'image' %}
+                                    {%- endif -%}
+                                    {%- if block.settings.product != blank -%}
+                                      <a href="{{ block.settings.product.url }}" class="link body-2 mt-4">
+                                        {{ block.settings.product.title }}
+                                      </a>
+                                    {%- endif -%}
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          {% endfor %}
+                        </div>
+                    </div>
+                    {%- if arrows -%}
+                      <div class="splide__arrows splide__arrows--ltr no-js-hidden">
+                          <button
+                              class="splide__arrow splide__arrow--prev "
+                              type="button"
+                          >
+                          {% render 'icon-arrow-right' %}
+                          </button>
+                          <button
+                              class="splide__arrow splide__arrow--next "
+                              type="button"
+                          >
+                          {% render 'icon-arrow-right' %}
+                      </button>
+                    </div>
+                  {%- endif -%}
+              </div>
+            </splide-carousel>  
+          </div>
+        {%- endif -%}
+    </div>
+</div>
+{% schema %}
+  {
+    "name": "Testimonials",
+    "class": "section--testimonials",
+    "tag": "section",
+    "disabled_on": {
+      "groups": [
+        "header",
+        "footer",
+        "aside"
+      ]
+    },
+    "settings": [
+      {
+        "type": "select",
+        "id": "section_width",
+        "label": "Width",
+        "options": [
+          {
+            "value": "container",
+            "label": "Container"
+          },
+          {
+            "value": "container-fluid",
+            "label": "Stretched"
+          },
+          {
+            "value": "w-full",
+            "label": "Full width"
+          }
+        ],
+        "default": "w-full"
+      },
+      {
+        "type": "text",
+        "id": "subheading",
+        "label": "Subheading",
+        "default": "Sub heading"
+      },
+      {
+        "type": "text",
+        "id": "heading",
+        "default": "Testimonials slider",
+        "label": "Heading"
+      },
+      {
+        "type": "select",
+        "id": "heading_tag",
+        "label": "Heading tag",
+        "options": [
+            {
+                "value": "h1",
+                "label": "H1"
+            },
+            {
+                "value": "h2",
+                "label": "H2"
+            },
+            {
+                "value": "h3",
+                "label": "H3"
+            },
+            {
+                "value": "h4",
+                "label": "H4"
+            },
+            {
+                "value": "h5",
+                "label": "H5"
+            },
+            {
+                "value": "h6",
+                "label": "H6"
+            },
+            {
+                "value": "p",
+                "label": "Paragraph"
+            },
+            {
+                "value": "div",
+                "label": "Div"
+            }
+        ],
+        "default": "h2"
+      },
+      {
+        "type": "select",
+        "id": "heading_size_section",
+        "label": "Heading size",
+        "options": [
+          {
+            "value": "h1",
+            "label": "Heading 1"
+          },
+          {
+            "value": "h2",
+            "label": "Heading 2"
+          },
+          {
+            "value": "h3",
+            "label": "Heading 3"
+          },
+          {
+            "value": "h4",
+            "label": "Heading 4"
+          },
+          {
+            "value": "h5",
+            "label": "Heading 5"
+          },
+          {
+            "value": "h6",
+            "label": "Heading 6"
+          }
+        ],
+        "default": "h2"
+      },
+      {
+        "type": "richtext",
+        "id": "description",
+        "label": "Description",
+        "default": "<p>Add a short description for this section</p>"
+      },
+      {
+        "type": "select",
+        "id": "layout",
+        "label": "Layout",
+        "options": [
+          {
+            "value": "horizontal",
+            "label": "Horizontal"
+          },
+          {
+            "value": "vertical",
+            "label": "Vertical"
+          }
+        ],
+        "default": "vertical"
+      },
+      {
+        "type": "header",
+        "content": "Quote settings"
+      },
+      {
+        "type": "select",
+        "id": "testimonial_type",
+        "label": "Quote type",
+        "options": [
+          {
+            "value": "focused",
+            "label": "Focused"
+          },
+          {
+            "value": "image_left",
+            "label": "Image left"
+          },
+          {
+            "value": "image_right",
+            "label": "Image right"
+          }
+        ],
+        "default": "focused"
+      },
+      {
+        "type": "select",
+        "id": "content_alignment",
+        "label": "Content alignment",
+        "options": [
+          {
+            "value": "start",
+            "label": "Left"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "end",
+            "label": "Right"
+          }
+        ],
+        "default": "center"
+      },
+      {
+        "type": "select",
+        "id": "vertical_alignment",
+        "label": "Vertical alignment",
+        "info": "Works only for 'Image left' or 'Image right' quote type",
+        "options": [
+          {
+            "value": "start",
+            "label": "Top"
+          },
+          {
+            "value": "center",
+            "label": "Center"
+          },
+          {
+            "value": "end",
+            "label": "Bottom"
+          }
+        ],
+        "default": "center"
+      },
+      {
+        "type": "select",
+        "id": "content_size",
+        "label": "Content size",
+        "options": [
+          {
+            "value": "h1",
+            "label": "Heading 1"
+          },
+          {
+            "value": "h2",
+            "label": "Heading 2"
+          },
+          {
+            "value": "h3",
+            "label": "Heading 3"
+          },
+          {
+            "value": "h4",
+            "label": "Heading 4"
+          },
+          {
+            "value": "h5",
+            "label": "Heading 5"
+          },
+          {
+            "value": "h6",
+            "label": "Heading 6"
+          },
+          {
+            "value": "body-1",
+            "label": "Body 1"
+          },
+          {
+            "value": "body-2",
+            "label": "Body 2"
+          }
+        ],
+        "default": "h4"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_rating",
+        "label": "Show rating",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "show_arrows",
+        "label": "Show arrows",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "auto_rotate",
+        "label": "Enable Auto-rotate ",
+        "default": false
+      },
+      {
+        "type": "range",
+        "id": "change_slides_speed",
+        "min": 3,
+        "max": 10,
+        "step": 1,
+        "unit": "s",
+        "label": "Autoplay speed",
+        "default": 5
+      },
+      {
+        "type": "header",
+        "content": "Colors"
+      },
+      {
+        "type": "color",
+        "id": "bg_color",
+        "label": "Background"
+      },
+      {
+        "type": "color",
+        "id": "text_color",
+        "label": "Text"
+      },
+      {
+        "type": "header",
+        "content": "Section padding"
+      },
+      {
+        "type": "range",
+        "id": "padding_top",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "label": "Top padding",
+        "default": 36
+      },
+      {
+        "type": "range",
+        "id": "padding_bottom",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "label": "Bottom padding",
+        "default": 36
+      }
+    ],
+    "blocks": [
+      {
+        "type": "quote",
+        "name": "Quote",
+        "settings": [
+          {
+            "type": "product",
+            "id": "product",
+            "label": "Product"
+          },
+          {
+            "type": "range",
+            "id": "rating",
+            "label": "Rating",
+            "min": 1,
+            "max": 5,
+            "step": 0.5,
+            "default": 5
+          },
+          {
+            "type": "textarea",
+            "id": "text",
+            "label": "Text",
+            "default": "Add your customer or client quote here to showcase them."
+          },
+          {
+            "type": "image_picker",
+            "id": "image",
+            "label": "Image",
+            "info": "1340 x 1340 .jpg recommended."
+          },
+          {
+            "type": "select",
+            "id": "media_size",
+            "options": [
+                { "value": "adapt","label": "Adapt to image" },
+                { "value": "square","label": "Square(1:1)" },
+                { "value": "portrait","label": "Portrait (2:3)" },
+                { "value": "landscape","label": "Landscape (4:3)" },
+                { "value": "landscape-v2","label": "Landscape (5:3.5)" },
+                { "value": "wide","label": "Wide (16:9)" }
+            ],
+            "default": "adapt",
+            "label": "Image size"
+          },
+          {
+            "type": "image_picker",
+            "id": "avatar",
+            "label": "Avatar",
+            "info": "180x180 .jpg, Recommended"
+          },
+          {
+            "type": "text",
+            "id": "name",
+            "label": "Name",
+            "default": "Author name"
+          },
+          {
+            "type": "text",
+            "id": "position",
+            "label": "Position",
+            "default": "Position"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Testimonials",
+        "blocks": [
+          {
+            "type": "quote"
+          },
+          {
+            "type": "quote"
+          },
+          {
+            "type": "quote"
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}

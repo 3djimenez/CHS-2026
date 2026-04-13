@@ -1,0 +1,126 @@
+.custom-image-text-list{
+  background:#1d1d1f;
+  color:#d9d9d9;
+  padding:48px 0;
+}
+
+.custom-image-text-list__header{
+  margin-bottom:28px;
+}
+
+.custom-image-text-list__heading{
+  margin:0;
+}
+
+.custom-image-text-list__items{
+  display:flex;
+  flex-direction:column;
+  gap:32px;
+}
+
+.custom-image-text-list__item{
+  display:grid;
+  grid-template-columns:minmax(180px, 260px) minmax(0, 1fr);
+  gap:28px;
+  align-items:center;
+}
+
+.custom-image-text-list__item.image-right{
+  grid-template-columns:minmax(0, 1fr) minmax(180px, 260px);
+}
+
+.custom-image-text-list__item.image-right .custom-image-text-list__media{
+  order:2;
+}
+
+.custom-image-text-list__item.image-right .custom-image-text-list__content{
+  order:1;
+}
+
+.custom-image-text-list__media{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.custom-image-text-list__image{
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+
+.custom-image-text-list__content{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+}
+
+.custom-image-text-list__title{
+  margin:0;
+  font-size:28px;
+  line-height:1.1;
+  color:#ffffff;
+  text-transform:uppercase;
+}
+
+.custom-image-text-list__text{
+  font-size:17px;
+  line-height:1.6;
+  color:#d1d1d1;
+}
+
+.custom-image-text-list__text p{
+  margin:0;
+}
+
+.custom-image-text-list__bottom-icon-wrap{
+  margin-top:6px;
+}
+
+.custom-image-text-list__bottom-icon{
+  display:block;
+  width:20px;
+  height:auto;
+}
+
+.custom-image-text-list__bottom-label{
+  font-size:17px;
+  line-height:1.2;
+  text-transform:uppercase;
+  color:#ffffff;
+  letter-spacing:.02em;
+}
+
+.text-align-left{
+  text-align:left;
+}
+
+.text-align-center{
+  text-align:center;
+}
+
+.text-align-right{
+  text-align:right;
+}
+
+@media screen and (max-width: 989px){
+  .custom-image-text-list__item,
+  .custom-image-text-list__item.image-right{
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+
+  .custom-image-text-list__item.image-right .custom-image-text-list__media,
+  .custom-image-text-list__item.image-right .custom-image-text-list__content{
+    order:initial;
+  }
+
+  .custom-image-text-list__title{
+    font-size:22px;
+  }
+
+  .custom-image-text-list__text,
+  .custom-image-text-list__bottom-label{
+    font-size:15px;
+  }
+}

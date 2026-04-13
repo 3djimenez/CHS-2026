@@ -1,0 +1,117 @@
+{% liquid
+  assign block_id = 'buttons-group-' | append: block.id
+%}
+
+{% style %}
+  {{ block.settings.group_font | font_face: font_display: 'swap' }}
+
+  #{{ block_id }} {
+    width: 100%;
+    margin-top: {{ block.settings.margin_top }}px;
+    margin-bottom: {{ block.settings.margin_bottom }}px;
+  }
+
+  #{{ block_id }} .buttons-group__inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: {{ block.settings.buttons_gap }}px;
+    justify-content: {{ block.settings.buttons_alignment }};
+    align-items: center;
+  }
+
+  {% if block.settings.stack_mobile %}
+    @media screen and (max-width: 749px) {
+      #{{ block_id }} .buttons-group__inner {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  {% endif %}
+{% endstyle %}
+
+<div id="{{ block_id }}" class="buttons-group-block" {{ block.shopify_attributes }}>
+  <div class="buttons-group__inner">
+    {% content_for 'blocks' %}
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Buttons group",
+  "tag": null,
+  "settings": [
+    {
+      "type": "range",
+      "id": "buttons_gap",
+      "label": "Buttons gap",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "select",
+      "id": "buttons_alignment",
+      "label": "Buttons alignment",
+      "default": "flex-start",
+      "options": [
+        { "value": "flex-start", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "flex-end", "label": "Right" },
+        { "value": "space-between", "label": "Space between" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "stack_mobile",
+      "label": "Stack on mobile",
+      "default": true
+    },
+    {
+      "type": "font_picker",
+      "id": "group_font",
+      "label": "Default font",
+      "default": "helvetica_n4"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Top margin",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Bottom margin",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    }
+  ],
+  "blocks": [
+    {
+      "type": "button-item"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Buttons group",
+      "blocks": [
+        {
+          "type": "button-item"
+        },
+        {
+          "type": "button-item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

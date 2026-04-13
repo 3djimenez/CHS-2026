@@ -1,0 +1,273 @@
+
+{{ 'component-collection-hero.css' | asset_url | stylesheet_tag }}
+
+{% liquid
+    assign image_size = section.settings.image_size
+    assign show_collection_image = section.settings.show_collection_image
+    assign default_image = section.settings.image | default: collection.image
+    assign collection_image = collection.image
+    assign show_image = false
+    if show_collection_image and collection.image or default_image
+        assign show_image = true
+    endif
+    assign text_color = section.settings.text_color.rgb
+    assign align_content = section.settings.align_content
+%}  
+
+  <div class="collection-hero relative{% if show_image %} collection-hero--with-image{% endif %} ">
+    {%- if show_image -%}
+      <div class="collection-hero__image-container collection-hero__height-{{ image_size }} {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}" style="--height-collection-image:{{ image_size }};--overlay:{{ section.settings.overlay_color }};--overlay-opacity:{{ section.settings.overlay_opacity |  divided_by: 100.00 }};">
+      {%- if collection_image -%}
+        {% render 'responsive-image' , image: collection_image, loading:'eager', fetchpriority:'high', decoding:"async", wrapper_class: 'collection-hero__image media' %}
+      {%- else -%}
+        {% render 'responsive-image' , image: default_image, loading:'eager', fetchpriority:'high', decoding:"async", wrapper_class: 'collection-hero__image media' %}
+      {%- endif -%}
+      </div>
+  {%- endif -%}
+    <div class="collection-hero__inner flex items-center justify-center py-10 {% if show_image %} absolute inset-0 flex-row {% else %} flex-col {% endif %}  {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in{% endif %}"
+  {% if show_image %}style="--color-heading:{{ text_color }};--color-foreground:{{ text_color }};--color-link:{{ text_color }}"{% endif %}>
+      
+      <div class="collection-hero__text-wrapper w-full ">
+        <div class="container flex flex-col items-{{ align_content }}">
+          <div class="max-w-7xl {% if align_content == 'start' %} text-left {%  elsif align_content == 'center' %} text-center {%  else %} text-right {% endif %} ">
+            {%- if section.settings.show_breadcrumb -%}
+            <div class="collection_breadcrumbs flex justify-{{ align_content }}">
+              {% render 'breadcrumb' %}
+            </div>
+          {%- endif -%}
+          {%- if section.settings.show_collection_title -%}
+            {% assign heading_tag = section.settings.heading_tag | default: 'h1' %} 
+            <{{ heading_tag }} class="collection-hero__title {{ section.settings.heading_size }}">
+              <span class="visually-hidden">{{ 'sections.collection_template.title' | t }}: </span>
+              {{- collection.title | escape -}}
+            </{{ heading_tag }}>
+          {%- endif -%}
+          {%- if section.settings.show_collection_description and collection.description != blank  -%}
+            {%- if section.settings.show_more_toggle -%}
+            <show-more-toggle class="show-more-toggle collection-hero__description block" style="--max-height:{{ section.settings.max_height }}rem;">
+              <div data-show-more-content class="content-truncated">
+                <div class="rte">{{ collection.description }}</div>
+              </div>
+              <button type="button" class="link mt-4" aria-label="{{ 'accessibility.show_more' | t }}">
+                <span class="label-show-more">{{ 'accessibility.show_more' | t }}</span>
+                <span class="label-show-less hidden">{{ 'accessibility.show_less' | t }}</span>
+              </button>
+            </show-more-toggle>
+            {%- else -%}
+              <div class="collection-hero__description rte">{{ collection.description }}</div>
+            {%- endif -%}
+          {%- endif -%}
+          {%- if section.settings.navigation != blank -%}
+            <nav class="collection-hero__navigation">
+              <ul class="list-unstyled flex gap-x-12 gap-y-4 flex-wrap justify-{{ align_content }}">
+                {%- for link in section.settings.navigation.links -%}
+                  <li class="">
+                    <a href="{{ link.url }}" class="{% if link.active %} link {% endif %}"> {{ link.title }}</a>
+                  </li>
+                {%- endfor -%}
+                </ul>
+              </nav>
+          {%- endif -%}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+{% schema %}
+{
+  "name": "Collection banner",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "Add a description or image by editing your collection. [Learn more](https:\/\/help.shopify.com\/manual\/products\/collections\/collection-layout)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_breadcrumb",
+      "default": true,
+      "label": "Show breadcrumb"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_title",
+      "default": true,
+      "label": "Show collection title"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "default": false,
+      "label": "Show collection image"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+          {
+              "value": "h1",
+              "label": "H1"
+          },
+          {
+              "value": "h2",
+              "label": "H2"
+          },
+          {
+              "value": "h3",
+              "label": "H3"
+          },
+          {
+              "value": "h4",
+              "label": "H4"
+          },
+          {
+              "value": "h5",
+              "label": "H5"
+          },
+          {
+              "value": "h6",
+              "label": "H6"
+          },
+          {
+              "value": "p",
+              "label": "Paragraph"
+          },
+          {
+              "value": "div",
+              "label": "Div"
+          }
+      ],
+      "default": "h1"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Collection title size",
+      "options": [
+        {
+          "value": "h1",
+          "label": "Heading 1"
+        },
+        {
+          "value": "h2",
+          "label": "Heading 2"
+        },
+        {
+          "value": "h3",
+          "label": "Heading 3"
+        },
+        {
+          "value": "h4",
+          "label": "Heading 4"
+        },
+        {
+          "value": "h5",
+          "label": "Heading 5"
+        },
+        {
+          "value": "h6",
+          "label": "Heading 6"
+        }
+      ],
+      "default": "h3"
+    },
+    {
+      "type": "select",
+      "id": "image_size",
+      "label": "Image size",
+      "options": [
+        { "value": "auto","label": "Adapt to image" },
+        { "value": "350px","label": "Small" },
+        { "value": "450px","label": "Medium" },
+        { "value": "550px","label": "Large" }
+      ],
+      "default": "450px",
+      "info": "Choose \"Adapt to image\" to avoid image cropping. [Learn more](https://help.shopify.com/en/manual/online-store/images/theme-images#best-practices-for-slideshows-and-full-widtw-images)"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image",
+      "info": "3200 x 1600px .jpg recommended. Default to collection image."
+    },
+    {
+      "type": "select",
+      "id": "align_content",
+      "label": "Align content",
+      "options": [
+        { "value": "start","label": "Left" },
+        { "value": "center","label": "Center" },
+        { "value": "end","label": "Right" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "default": true,
+      "label": "Show collection description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_more_toggle",
+      "label": "Show more toggle",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "max_height",
+      "label": "Max height",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "default": 8,
+      "unit": "rem",
+      "info": "Set the maximum height of the content"
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "navigation",
+      "label": "Quick links",
+      "info": "This menu won't show dropdown items."
+    },
+    {
+      "type": "header",
+      "content": "Color",
+      "info": "Ignored when no image is used."
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "overlay_color",
+      "label": "Overlay",
+      "default": "#000000"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Overlay opacity",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "%",
+      "default": 20
+    }
+  ]
+}
+{% endschema %}

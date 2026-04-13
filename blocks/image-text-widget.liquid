@@ -1,0 +1,224 @@
+<div class="chs-image-text-widget image-position-{{ block.settings.image_position }}">
+  <div class="chs-image-text-widget__inner">
+    {% if block.settings.main_image != blank %}
+      <div class="chs-image-text-widget__media">
+        {{
+          block.settings.main_image
+          | image_url: width: 1200
+          | image_tag:
+            class: 'chs-image-text-widget__image',
+            loading: 'lazy',
+            widths: '240, 360, 480, 720, 960, 1200',
+            sizes: '(min-width: 990px) 260px, 100vw',
+            alt: block.settings.title | escape
+        }}
+      </div>
+    {% endif %}
+
+    <div class="chs-image-text-widget__content text-align-{{ block.settings.text_alignment }}">
+      {% if block.settings.title != blank %}
+        <h3 class="chs-image-text-widget__title">
+          {{ block.settings.title }}
+        </h3>
+      {% endif %}
+
+      {% if block.settings.text != blank %}
+        <div class="chs-image-text-widget__text rte">
+          {{ block.settings.text }}
+        </div>
+      {% endif %}
+
+      {% if block.settings.bottom_icon != blank or block.settings.bottom_label != blank %}
+        <div class="chs-image-text-widget__bottom">
+          {% if block.settings.bottom_icon != blank %}
+            {{
+              block.settings.bottom_icon
+              | image_url: width: 80
+              | image_tag:
+                class: 'chs-image-text-widget__bottom-icon',
+                loading: 'lazy',
+                widths: '20, 30, 40, 60, 80',
+                sizes: '20px',
+                alt: 'Icon'
+            }}
+          {% endif %}
+
+          {% if block.settings.bottom_label != blank %}
+            <span class="chs-image-text-widget__bottom-label">
+              {{ block.settings.bottom_label }}
+            </span>
+          {% endif %}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+.chs-image-text-widget{
+  width:100%;
+}
+
+.chs-image-text-widget__inner{
+  display:grid;
+  grid-template-columns:minmax(160px, 260px) minmax(0,1fr);
+  gap:24px;
+  align-items:center;
+}
+
+.chs-image-text-widget.image-position-right .chs-image-text-widget__inner{
+  grid-template-columns:minmax(0,1fr) minmax(160px, 260px);
+}
+
+.chs-image-text-widget.image-position-right .chs-image-text-widget__media{
+  order:2;
+}
+
+.chs-image-text-widget.image-position-right .chs-image-text-widget__content{
+  order:1;
+}
+
+.chs-image-text-widget__media{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.chs-image-text-widget__image{
+  display:block;
+  max-width:100%;
+  height:auto;
+}
+
+.chs-image-text-widget__content{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+}
+
+.chs-image-text-widget__title{
+  margin:0;
+  font-size:28px;
+  line-height:1.1;
+  text-transform:uppercase;
+}
+
+.chs-image-text-widget__text{
+  font-size:17px;
+  line-height:1.55;
+}
+
+.chs-image-text-widget__text p{
+  margin:0;
+}
+
+.chs-image-text-widget__bottom{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:4px;
+}
+
+.chs-image-text-widget__bottom-icon{
+  width:18px;
+  height:auto;
+  display:block;
+}
+
+.chs-image-text-widget__bottom-label{
+  font-size:17px;
+  line-height:1.2;
+  text-transform:uppercase;
+}
+
+.text-align-left{
+  text-align:left;
+}
+
+.text-align-center{
+  text-align:center;
+}
+
+.text-align-right{
+  text-align:right;
+}
+
+@media screen and (max-width: 989px){
+  .chs-image-text-widget__inner,
+  .chs-image-text-widget.image-position-right .chs-image-text-widget__inner{
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+
+  .chs-image-text-widget.image-position-right .chs-image-text-widget__media,
+  .chs-image-text-widget.image-position-right .chs-image-text-widget__content{
+    order:initial;
+  }
+
+  .chs-image-text-widget__title{
+    font-size:22px;
+  }
+
+  .chs-image-text-widget__text,
+  .chs-image-text-widget__bottom-label{
+    font-size:15px;
+  }
+}
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Image text widget",
+  "settings": [
+    {
+      "type": "image_picker",
+      "id": "main_image",
+      "label": "Main image"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Custom Hockey Sticks"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text",
+      "default": "<p>Offers pro level quality, customizable one-piece carbon fiber hockey sticks available for any level player.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "bottom_icon",
+      "label": "Bottom icon"
+    },
+    {
+      "type": "text",
+      "id": "bottom_label",
+      "label": "Bottom label",
+      "default": "CHS IS PROUDLY CANADIAN"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "Image position",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ]
+    }
+  ]
+}
+{% endschema %}

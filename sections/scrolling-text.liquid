@@ -1,0 +1,305 @@
+{{- 'scrolling-text.css' | asset_url | stylesheet_tag -}}
+{%- liquid  
+    assign speed = section.settings.speed | append: 's'
+    assign direction = section.settings.direction
+    assign image_width = section.settings.image_width | append: 'px'
+    assign spacing = section.settings.spacing | append: 'px'
+    assign spacing_mobile = section.settings.spacing_mobile | append: 'px'
+    assign pause_scroll_on_hover = section.settings.pause_scroll_on_hover
+    assign text_size = section.settings.text_size
+-%}
+
+<div class="section-scrolling-text section-padding section-bg scroll-trigger relative {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--fade-in {% endif %}" {% render 'section-properties' %}>
+  {%- if section.settings.image != blank -%}
+    {% render 'responsive-image' , image: section.settings.image, decoding:"async", wrapper_class: 'defer-image absolute inset-0 w-full h-full overflow-hidden no-radius', class: 'absolute inset-0 w-full h-full object-cover no-radius' %}
+  {%- endif -%}
+  <div class="{{ section.settings.section_width }}">
+    <div class="scrolling-text__wrap overflow-hidden flex whitespace-nowrap items-center" style="--duration:{{ speed }};--scrolling-width-image:{{ image_width }};--scrolling-space:{{ spacing }};--scrolling-space-mobile:{{ spacing_mobile }}" {% if pause_scroll_on_hover %} data-pause-scroll {% endif %}>
+        {%- for i in (1..6) -%}
+            <div class="scrolling-text__animation flex items-center scrolling-text__{{ direction }}">
+                {%- for block in section.blocks -%}
+                    {% liquid
+                      assign background_color = block.settings.background_color
+                      assign text_color = block.settings.text_color
+                      assign style_attr = nil
+                      assign content_class = nil
+                    %}
+                    {% unless background_color == 'rgba(0,0,0,0)' or background_color == blank %}
+                      {%- capture style_attr -%}{{ style_attr }} --color-background: {{ background_color.rgb }};{%- endcapture -%}
+                  {% endunless %}
+                  {% unless text_color == 'rgba(0,0,0,0)' or text_color == blank %}
+                    {%- capture style_attr -%}{{ style_attr }} --color-foreground: {{ text_color.rgb }};--color-heading: {{ text_color.rgb }};{%- endcapture -%}
+                  {% endunless %}
+                  {% if style_attr != blank %}
+                    {% capture style_attr %} style="{{ style_attr | strip }}"{% endcapture %}
+                    {% assign content_class = 'scrolling-text__item-color' %}
+                  {% endif %}
+                    <div class="scrolling-text__item {{ content_class }}  {% if block.settings.outline_text %} scrolling-text__outline {% endif %}" {{ block.shopify_attributes }} {{ style_attr }}>
+                        <div class="{% unless block.settings.link != blank %} flex items-center gap-x-6 {% endunless %}">
+                        {%- if block.settings.link != blank -%}
+                            <a href="{{ block.settings.link }}" class="scrolling-text__link flex items-center gap-x-6">
+                        {%- endif -%}
+                        {%- if block.settings.image != blank -%}
+                            {%- capture sizes -%}
+                                (min-width: {{ settings.page_width }}px) {{ settings.page_width | minus: 100 | divided_by: 2 }}px,(min-width: 750px) calc((100vw - 130px) / 2), calc((100vw - 50px) / 2)
+                            {%- endcapture -%}
+                            {% assign widths = '180, 360, 540, 720, 900, 1080' %}
+                            <div class="flex-shrink-0 scrolling-text__object">
+                            {% render 'responsive-image' ,
+                                image: block.settings.image,
+                                sizes: sizes,
+                                widths: widths,
+                            %}
+                            </div>
+                        {%- endif -%}
+                            {%- if block.settings.text != blank -%}
+                                <span class="scrolling-text__content {{ text_size }}">{{ block.settings.text }}</span>
+                            {%- endif -%}  
+                        {%- if block.settings.link != blank -%}
+                            </a>
+                        {%- endif -%}
+                        </div>
+                    </div>
+                    
+                {% endfor %}
+                </div>
+        {%- endfor -%}
+    </div>
+  </div>
+</div>
+{% schema %}
+    {
+        "name": "Scrolling text",
+        "tag": "section",
+        "disabled_on": {
+            "groups": ["aside"]
+        },
+        "settings": [
+            {
+              "type": "select",
+              "id": "section_width",
+              "label": "Width",
+              "options": [
+                  {
+                  "value": "container",
+                  "label": "Container"
+                  },
+                  {
+                  "value": "container-fluid",
+                  "label": "Stretched"
+                  },
+                  {
+                  "value": "w-full",
+                  "label": "Full width"
+                  }
+              ],
+              "default": "w-full"
+            },
+            {
+              "type": "image_picker",
+              "id": "image",
+              "label": "Background image"
+            },
+            {
+              "type": "select",
+              "id": "text_size",
+              "label": "Text size",
+              "options": [
+                {
+                    "value": "h1",
+                    "label": "Heading 1"
+                },
+                {
+                    "value": "h2",
+                    "label": "Heading 2"
+                },
+                {
+                    "value": "h3",
+                    "label": "Heading 3"
+                },
+                {
+                    "value": "h4",
+                    "label": "Heading 4"
+                },
+                {
+                    "value": "h5",
+                    "label": "Heading 5"
+                },
+                {
+                    "value": "h6",
+                    "label": "Heading 6"
+                },
+                {
+                    "value": "size-base",
+                    "label": "Body"
+                }
+              ],
+              "default": "size-base"
+            },
+            {
+                "type": "checkbox",
+                "id": "pause_scroll_on_hover",
+                "label": "Pause scroll on hover",
+                "default": false
+            },
+            {
+                "type": "range",
+                "id": "spacing",
+                "min": 0,
+                "max": 80,
+                "step": 1,
+                "unit": "px",
+                "label": "Item gap",
+                "default": 40
+            },
+            {
+                "type": "range",
+                "id": "spacing_mobile",
+                "min": 0,
+                "max": 80,
+                "step": 1,
+                "unit": "px",
+                "label": "Item gap mobile",
+                "default": 30
+            },
+            {
+                "type": "range",
+                "id": "image_width",
+                "min": 14,
+                "max": 200,
+                "step": 2,
+                "unit": "px",
+                "label": "Image width",
+                "default": 24
+            },
+            {
+                "type": "header",
+                "content": "Animation settings"
+            },
+            {
+                "type": "range",
+                "id": "speed",
+                "label": "Speed",
+                "min": 10,
+                "max": 40,
+                "step": 1,
+                "unit": "s",
+                "default": 20
+            },
+            {
+                "type": "select",
+                "id": "direction",
+                "label": "Direction",
+                "default": "left",
+                "options": [
+                    {
+						"value": "left",
+						"label": "Left"
+					},
+					{
+						"value": "right",
+						"label": "Right"
+					}
+                ]
+            },
+            {
+                "type": "header",
+                "content": "Colors"
+            },
+            {
+                "type": "color",
+                "id": "bg_color",
+                "label": "Background"
+            },
+            {
+                "type": "color",
+                "id": "text_color",
+                "label": "Text"
+            },
+            {
+                "type": "header",
+                "content": "Section padding"
+            },
+            {
+                "type": "range",
+                "id": "padding_top",
+                "min": 0,
+                "max": 100,
+                "step": 4,
+                "unit": "px",
+                "label": "Padding top",
+                "default": 40
+                },
+            {
+                "type": "range",
+                "id": "padding_bottom",
+                "min": 0,
+                "max": 100,
+                "step": 4,
+                "unit": "px",
+                "label": "Padding bottom",
+                "default": 40
+            }
+        ],
+        "blocks": [
+          {
+            "type": "text",
+            "name": "Text",
+            "settings": [
+              {
+                  "type": "image_picker",
+                  "id": "image",
+                  "label": "Image"
+              },
+              {
+                  "type": "text",
+                  "id": "text",
+                  "label": "Content",
+                  "default": "Add campaign text here."
+              },
+              {
+                  "type": "url",
+                  "id": "link",
+                  "label": "Link"
+              },
+              {
+                  "type": "checkbox",
+                  "id": "outline_text",
+                  "label": "Make text outline",
+                  "default": false
+              },
+              {
+                "type": "header",
+                "content": "Color"
+              },
+              {
+                "type": "color",
+                "id": "background_color",
+                "label": "Background"
+              },
+              {
+                "type": "color",
+                "id": "text_color",
+                "label": "Text"
+              }
+            ]
+          }
+        ],
+        "presets": [
+            {
+                "name": "Scrolling text",
+                "blocks": [
+					{
+						"type": "text"
+					},
+					{
+						"type": "text"
+					},
+					{
+						"type": "text"
+					}
+				]
+            }
+        ]
+    }
+{% endschema %}

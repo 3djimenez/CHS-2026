@@ -1,0 +1,157 @@
+{% stylesheet %}
+  {{ 'section-custom-image-text-list.css' | asset_url | stylesheet_tag }}
+{% endstylesheet %}
+
+<section class="custom-image-text-list section-{{ section.id }}">
+  <div class="page-width">
+    {% if section.settings.heading != blank %}
+      <div class="custom-image-text-list__header">
+        <h2 class="custom-image-text-list__heading">{{ section.settings.heading }}</h2>
+      </div>
+    {% endif %}
+
+    <div class="custom-image-text-list__items">
+      {% for block in section.blocks %}
+        {% assign image_position = block.settings.image_position | default: 'left' %}
+        <div
+          class="custom-image-text-list__item image-{{ image_position }} text-align-{{ block.settings.text_alignment }}"
+          {{ block.shopify_attributes }}
+        >
+          <div class="custom-image-text-list__media">
+            {% if block.settings.main_image != blank %}
+              {{
+                block.settings.main_image
+                | image_url: width: 1200
+                | image_tag:
+                  class: 'custom-image-text-list__image',
+                  loading: 'lazy',
+                  widths: '240, 360, 480, 720, 960, 1200',
+                  sizes: '(min-width: 990px) 320px, 100vw',
+                  alt: block.settings.title | escape
+              }}
+            {% else %}
+              {{ 'image' | placeholder_svg_tag: 'custom-image-text-list__image custom-image-text-list__image--placeholder' }}
+            {% endif %}
+          </div>
+
+          <div class="custom-image-text-list__content">
+            {% if block.settings.title != blank %}
+              <h3 class="custom-image-text-list__title">
+                {{ block.settings.title }}
+              </h3>
+            {% endif %}
+
+            {% if block.settings.text != blank %}
+              <div class="custom-image-text-list__text rte">
+                {{ block.settings.text }}
+              </div>
+            {% endif %}
+
+            {% if block.settings.bottom_icon != blank %}
+              <div class="custom-image-text-list__bottom-icon-wrap">
+                {{
+                  block.settings.bottom_icon
+                  | image_url: width: 80
+                  | image_tag:
+                    class: 'custom-image-text-list__bottom-icon',
+                    loading: 'lazy',
+                    widths: '20, 30, 40, 60, 80',
+                    sizes: '40px',
+                    alt: 'Icon'
+                }}
+              </div>
+            {% endif %}
+
+            {% if block.settings.bottom_label != blank %}
+              <div class="custom-image-text-list__bottom-label">
+                {{ block.settings.bottom_label }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Custom image text list",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "item",
+      "name": "Item",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "main_image",
+          "label": "Main image"
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image position",
+          "default": "left",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "Title",
+          "default": "Custom Hockey Sticks"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Text",
+          "default": "<p>Offers pro level quality, customizable one-piece carbon fiber hockey sticks available for any level player.</p>"
+        },
+        {
+          "type": "image_picker",
+          "id": "bottom_icon",
+          "label": "Bottom icon"
+        },
+        {
+          "type": "text",
+          "id": "bottom_label",
+          "label": "Bottom label",
+          "default": "CHS IS PROUDLY CANADIAN"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "default": "left",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ]
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Custom image text list",
+      "blocks": [
+        {
+          "type": "item"
+        }
+      ]
+    }
+  ]
+}
+{% endschema %} 

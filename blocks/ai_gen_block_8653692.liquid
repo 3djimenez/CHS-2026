@@ -1,0 +1,509 @@
+{% doc %}
+  @prompt
+    Make me a animated counter where I can put text on the left of the counter and right. I dont want a countdown, I just want an animated number that goes up or down. I want to be able to control the font color, font style of the counter independently from the text on the left and right of it. 
+    
+    So to recap: 
+    Text on left and right of counter with one style. 
+    Counter with one style.
+    
+    Make it mobile friendly and make it possible to control font size on mobile as well. 
+    
+    Background color of block must be controllable. , Can you add the ability to add text to the right of the end number like a +. Also give control to allow for margin and padding.
+    
+    On mobile just stack the text elements.
+    
+    Also give ability to capitalize text and select font weight.  , make the counter end number have comma separation for 1000s. 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-animated-counter-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    background-color: {{ block.settings.background_color }};
+    padding: {{ block.settings.padding_desktop }}px;
+    margin: {{ block.settings.margin_desktop }}px 0;
+  }
+
+  .ai-animated-counter__wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: {{ block.settings.gap_desktop }}px;
+    flex-wrap: wrap;
+    width: {{ block.settings.desktop_width_percent }}%;
+    margin: 0 auto;
+  }
+
+  .ai-animated-counter__text-left-{{ ai_gen_id }},
+  .ai-animated-counter__text-right-{{ ai_gen_id }} {
+    font-family: {{ block.settings.text_font.family }}, {{ block.settings.text_font.fallback_families }};
+    font-weight: {{ block.settings.text_font_weight }};
+    font-style: {{ block.settings.text_font.style }};
+    font-size: {{ block.settings.text_font_size_desktop }}px;
+    color: {{ block.settings.text_color }};
+    line-height: 1.2;
+    {% if block.settings.text_capitalize %}
+      text-transform: uppercase;
+    {% endif %}
+  }
+
+  .ai-animated-counter__number-wrapper-{{ ai_gen_id }} {
+    display: flex;
+    align-items: center;
+    gap: {{ block.settings.suffix_gap }}px;
+  }
+
+  .ai-animated-counter__number-{{ ai_gen_id }} {
+    font-family: {{ block.settings.counter_font.family }}, {{ block.settings.counter_font.fallback_families }};
+    font-weight: {{ block.settings.counter_font_weight }};
+    font-style: {{ block.settings.counter_font.style }};
+    font-size: {{ block.settings.counter_font_size_desktop }}px;
+    color: {{ block.settings.counter_color }};
+    line-height: 1;
+    min-width: 1ch;
+    text-align: center;
+  }
+
+  .ai-animated-counter__suffix-{{ ai_gen_id }} {
+    font-family: {{ block.settings.counter_font.family }}, {{ block.settings.counter_font.fallback_families }};
+    font-weight: {{ block.settings.counter_font_weight }};
+    font-style: {{ block.settings.counter_font.style }};
+    font-size: {{ block.settings.counter_font_size_desktop }}px;
+    color: {{ block.settings.counter_color }};
+    line-height: 1;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-animated-counter-{{ ai_gen_id }} {
+      padding: {{ block.settings.padding_mobile }}px;
+      margin: {{ block.settings.margin_mobile }}px 0;
+    }
+
+    .ai-animated-counter__wrapper-{{ ai_gen_id }} {
+      flex-direction: column;
+      gap: {{ block.settings.gap_mobile }}px;
+    }
+
+    .ai-animated-counter__text-left-{{ ai_gen_id }},
+    .ai-animated-counter__text-right-{{ ai_gen_id }} {
+      font-size: {{ block.settings.text_font_size_mobile }}px;
+    }
+
+    .ai-animated-counter__number-{{ ai_gen_id }} {
+      font-size: {{ block.settings.counter_font_size_mobile }}px;
+    }
+
+    .ai-animated-counter__suffix-{{ ai_gen_id }} {
+      font-size: {{ block.settings.counter_font_size_mobile }}px;
+    }
+  }
+{% endstyle %}
+
+<animated-counter-{{ ai_gen_id }}
+  class="ai-animated-counter-{{ ai_gen_id }}"
+  {{ block.shopify_attributes }}
+  data-start="{{ block.settings.start_number }}"
+  data-end="{{ block.settings.end_number }}"
+  data-duration="{{ block.settings.animation_duration }}"
+  data-decimals="{{ block.settings.decimal_places }}"
+>
+  <div class="ai-animated-counter__wrapper-{{ ai_gen_id }}">
+    {% if block.settings.text_left != blank %}
+      <div class="ai-animated-counter__text-left-{{ ai_gen_id }}">
+        {{ block.settings.text_left }}
+      </div>
+    {% endif %}
+
+    <div class="ai-animated-counter__number-wrapper-{{ ai_gen_id }}">
+      <div class="ai-animated-counter__number-{{ ai_gen_id }}" data-counter-display>
+        {{ block.settings.start_number }}
+      </div>
+      {% if block.settings.counter_suffix != blank %}
+        <div class="ai-animated-counter__suffix-{{ ai_gen_id }}">
+          {{ block.settings.counter_suffix }}
+        </div>
+      {% endif %}
+    </div>
+
+    {% if block.settings.text_right != blank %}
+      <div class="ai-animated-counter__text-right-{{ ai_gen_id }}">
+        {{ block.settings.text_right }}
+      </div>
+    {% endif %}
+  </div>
+</animated-counter-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class AnimatedCounter{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+        this.hasAnimated = false;
+      }
+
+      connectedCallback() {
+        this.counterDisplay = this.querySelector('[data-counter-display]');
+        this.startNumber = parseFloat(this.dataset.start);
+        this.endNumber = parseFloat(this.dataset.end);
+        this.duration = parseFloat(this.dataset.duration) * 1000;
+        this.decimals = parseInt(this.dataset.decimals);
+
+        this.setupIntersectionObserver();
+      }
+
+      setupIntersectionObserver() {
+        const options = {
+          root: null,
+          rootMargin: '0px',
+          threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !this.hasAnimated) {
+              this.hasAnimated = true;
+              this.animateCounter();
+            }
+          });
+        }, options);
+
+        observer.observe(this);
+      }
+
+      formatNumber(num) {
+        const parts = num.toFixed(this.decimals).split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+        return parts.join('.');
+      }
+
+      animateCounter() {
+        const startTime = performance.now();
+        const difference = this.endNumber - this.startNumber;
+
+        const updateCounter = (currentTime) => {
+          const elapsed = currentTime - startTime;
+          const progress = Math.min(elapsed / this.duration, 1);
+
+          const easeOutQuad = progress * (2 - progress);
+
+          const currentValue = this.startNumber + (difference * easeOutQuad);
+
+          this.counterDisplay.textContent = this.formatNumber(currentValue);
+
+          if (progress < 1) {
+            requestAnimationFrame(updateCounter);
+          } else {
+            this.counterDisplay.textContent = this.formatNumber(this.endNumber);
+          }
+        };
+
+        requestAnimationFrame(updateCounter);
+      }
+    }
+
+    customElements.define('animated-counter-{{ ai_gen_id }}', AnimatedCounter{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Animated counter",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Counter settings"
+    },
+    {
+      "type": "text",
+      "id": "start_number",
+      "label": "Start number",
+      "default": "0"
+    },
+    {
+      "type": "text",
+      "id": "end_number",
+      "label": "End number",
+      "default": "100"
+    },
+    {
+      "type": "text",
+      "id": "counter_suffix",
+      "label": "Counter suffix",
+      "default": "+"
+    },
+    {
+      "type": "range",
+      "id": "suffix_gap",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "label": "Suffix gap",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "animation_duration",
+      "min": 0.5,
+      "max": 5,
+      "step": 0.5,
+      "unit": "s",
+      "label": "Animation duration",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "decimal_places",
+      "min": 0,
+      "max": 2,
+      "step": 1,
+      "label": "Decimal places",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Text content"
+    },
+    {
+      "type": "text",
+      "id": "text_left",
+      "label": "Text left of counter",
+      "default": "We've served"
+    },
+    {
+      "type": "text",
+      "id": "text_right",
+      "label": "Text right of counter",
+      "default": "happy customers"
+    },
+    {
+      "type": "header",
+      "content": "Counter style"
+    },
+    {
+      "type": "font_picker",
+      "id": "counter_font",
+      "label": "Counter font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "select",
+      "id": "counter_font_weight",
+      "label": "Counter font weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra Bold"
+        }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "range",
+      "id": "counter_font_size_desktop",
+      "min": 20,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "label": "Counter font size (desktop)",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "counter_font_size_mobile",
+      "min": 16,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "label": "Counter font size (mobile)",
+      "default": 40
+    },
+    {
+      "type": "color",
+      "id": "counter_color",
+      "label": "Counter color",
+      "default": "#000000"
+    },
+    {
+      "type": "header",
+      "content": "Text style"
+    },
+    {
+      "type": "font_picker",
+      "id": "text_font",
+      "label": "Text font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "select",
+      "id": "text_font_weight",
+      "label": "Text font weight",
+      "options": [
+        {
+          "value": "300",
+          "label": "Light"
+        },
+        {
+          "value": "400",
+          "label": "Regular"
+        },
+        {
+          "value": "500",
+          "label": "Medium"
+        },
+        {
+          "value": "600",
+          "label": "Semi Bold"
+        },
+        {
+          "value": "700",
+          "label": "Bold"
+        },
+        {
+          "value": "800",
+          "label": "Extra Bold"
+        }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "checkbox",
+      "id": "text_capitalize",
+      "label": "Capitalize text",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "text_font_size_desktop",
+      "min": 12,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "label": "Text font size (desktop)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "text_font_size_mobile",
+      "min": 10,
+      "max": 32,
+      "step": 2,
+      "unit": "px",
+      "label": "Text font size (mobile)",
+      "default": 16
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#333333"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "gap_desktop",
+      "min": 5,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between elements (desktop)",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "gap_mobile",
+      "min": 5,
+      "max": 30,
+      "step": 5,
+      "unit": "px",
+      "label": "Gap between elements (mobile)",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "padding_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding (desktop)",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Padding (mobile)",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "margin_desktop",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "px",
+      "label": "Margin (desktop)",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_mobile",
+      "min": 0,
+      "max": 60,
+      "step": 5,
+      "unit": "px",
+      "label": "Margin (mobile)",
+      "default": 0
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#f5f5f5"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Animated counter"
+    }
+  ]
+}
+{% endschema %}

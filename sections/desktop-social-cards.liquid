@@ -1,0 +1,2725 @@
+{% style %}
+  {{ section.settings.heading_font | font_face: font_display: 'swap' }}
+  {{ section.settings.subheading_font | font_face: font_display: 'swap' }}
+  {{ section.settings.body_font | font_face: font_display: 'swap' }}
+  {{ section.settings.price_font | font_face: font_display: 'swap' }}
+  {{ section.settings.button_font | font_face: font_display: 'swap' }}
+
+  .desktop-social-cards-{{ section.id }} {
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding:
+      {{ section.settings.section_padding_top }}px
+      {{ section.settings.section_padding_horizontal }}px
+      {{ section.settings.section_padding_bottom }}px;
+    background: {{ section.settings.section_background }};
+  }
+
+  .desktop-social-cards__inner-{{ section.id }} {
+    width: 100%;
+    max-width: {{ section.settings.content_max_width }}px;
+    margin: 0 auto;
+  }
+
+   .desktop-social-cards__grid-{{ section.id }} {
+    display: grid;
+    grid-template-columns: repeat({{ section.settings.columns_desktop }}, minmax(0, 1fr));
+    column-gap: {{ section.settings.grid_column_gap_desktop }}px;
+    row-gap: {{ section.settings.grid_row_gap_desktop }}px;
+    align-items: stretch;
+  }
+
+    .desktop-social-card-{{ section.id }} {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: {{ section.settings.card_min_height_desktop }}px;
+    height: 100%;
+    overflow: hidden;
+    margin:
+      {{ section.settings.card_margin_top_desktop }}px
+      {{ section.settings.card_margin_right_desktop }}px
+      {{ section.settings.card_margin_bottom_desktop }}px
+      {{ section.settings.card_margin_left_desktop }}px;
+    border: {{ section.settings.card_border_width }}px solid var(--card-border-color);
+    border-radius: {{ section.settings.card_border_radius }}px;
+    background: var(--card-bg-solid);
+    box-shadow:
+      {{ section.settings.card_shadow_x }}px
+      {{ section.settings.card_shadow_y }}px
+      {{ section.settings.card_shadow_blur }}px
+      {{ section.settings.card_shadow_spread }}px
+      rgba(0, 0, 0, {{ section.settings.card_shadow_opacity | divided_by: 100.0 }});
+    transition:
+      transform 0.45s ease,
+      box-shadow 0.45s ease,
+      border-color 0.35s ease,
+      background 0.45s ease;
+    will-change: transform, box-shadow;
+  }
+  .desktop-social-card-{{ section.id }}::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0;
+    transition:
+      opacity 0.45s ease,
+      transform 0.6s ease,
+      clip-path 0.6s ease,
+      filter 0.45s ease;
+    background: transparent;
+  }
+
+  .desktop-social-card-{{ section.id }}:hover {
+    transform: translateY(calc(var(--card-hover-lift) * -1px));
+    box-shadow:
+      {{ section.settings.card_shadow_x }}px
+      calc({{ section.settings.card_shadow_y }}px + 10px)
+      calc({{ section.settings.card_shadow_blur }}px + 16px)
+      {{ section.settings.card_shadow_spread }}px
+      rgba(0, 0, 0, var(--card-hover-shadow-opacity));
+  }
+
+  .desktop-social-card__media-{{ section.id }} {
+    position: relative;
+    min-height: {{ section.settings.media_height_desktop }}px;
+    background: #111;
+    overflow: hidden;
+  }
+
+  .desktop-social-card__media-link-{{ section.id }} {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .desktop-social-card__media-{{ section.id }} img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition:
+      transform 0.7s ease,
+      filter 0.55s ease,
+      opacity 0.45s ease;
+    transform-origin: center center;
+    will-change: transform, filter, opacity;
+  }
+
+  .desktop-social-card__media-placeholder-{{ section.id }} {
+    min-height: {{ section.settings.media_height_desktop }}px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ececec;
+  }
+
+  .desktop-social-card__media-placeholder-{{ section.id }} svg {
+    width: 52%;
+    height: 52%;
+  }
+
+  .desktop-social-card__media-overlay-{{ section.id }} {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      to bottom,
+      rgba(0, 0, 0, {{ section.settings.image_overlay_opacity_top | divided_by: 100.0 }}) 0%,
+      rgba(0, 0, 0, {{ section.settings.image_overlay_opacity_middle | divided_by: 100.0 }}) 45%,
+      rgba(0, 0, 0, {{ section.settings.image_overlay_opacity_bottom | divided_by: 100.0 }}) 100%
+    );
+    pointer-events: none;
+  }
+    .desktop-social-card__image-divider-{{ section.id }} {
+    width: 100%;
+    height: {{ section.settings.image_divider_height_desktop }}px;
+    background: var(--image-divider-color);
+    opacity: {{ section.settings.image_divider_opacity | divided_by: 100.0 }};
+    margin:
+      {{ section.settings.image_divider_margin_top_desktop }}px
+      {{ section.settings.image_divider_margin_right_desktop }}px
+      {{ section.settings.image_divider_margin_bottom_desktop }}px
+      {{ section.settings.image_divider_margin_left_desktop }}px;
+    position: relative;
+    z-index: 3;
+    flex: 0 0 auto;
+  }
+    .desktop-social-card__content-{{ section.id }} {
+    position: relative;
+    z-index: 3;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items:
+      {% if section.settings.text_alignment == 'left' %}
+        flex-start
+      {% elsif section.settings.text_alignment == 'center' %}
+        center
+      {% else %}
+        flex-end
+      {% endif %};
+    text-align: {{ section.settings.text_alignment }};
+    padding:
+      {{ section.settings.card_content_padding_top_desktop }}px
+      {{ section.settings.card_content_padding_right_desktop }}px
+      {{ section.settings.card_content_padding_bottom_desktop }}px
+      {{ section.settings.card_content_padding_left_desktop }}px;
+    color: {{ section.settings.fallback_text_color }};
+    background: var(--card-content-background);
+  }
+
+  .desktop-social-card__logo-{{ section.id }} {
+    width: 100%;
+    max-width: {{ section.settings.logo_max_width_desktop }}px;
+    margin-bottom: {{ section.settings.logo_bottom_spacing_desktop }}px;
+  }
+
+  .desktop-social-card__logo-{{ section.id }} img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .desktop-social-card__titles-{{ section.id }} {
+    width: 100%;
+    margin-bottom: {{ section.settings.titles_bottom_spacing_desktop }}px;
+  }
+
+  .desktop-social-card__title-line-1-{{ section.id }},
+  .desktop-social-card__title-line-2-{{ section.id }},
+  .desktop-social-card__title-line-3-{{ section.id }} {
+    margin: 0;
+    font-family: {{ section.settings.heading_font.family }}, {{ section.settings.heading_font.fallback_families }};
+    font-weight: {{ section.settings.heading_font.weight }};
+    text-transform: {{ section.settings.heading_text_transform }};
+    letter-spacing: {{ section.settings.heading_letter_spacing }}px;
+  }
+
+  .desktop-social-card__title-line-1-{{ section.id }} {
+    font-size: {{ section.settings.title_1_size_desktop }}px;
+    line-height: 1.05;
+    color: var(--title-1-color);
+  }
+
+  .desktop-social-card__title-line-2-{{ section.id }} {
+    font-size: {{ section.settings.title_2_size_desktop }}px;
+    line-height: 1;
+    color: var(--title-2-color);
+  }
+
+  .desktop-social-card__title-line-3-{{ section.id }} {
+    font-size: {{ section.settings.title_3_size_desktop }}px;
+    line-height: 1.1;
+    color: var(--title-3-color);
+  }
+
+  .desktop-social-card__divider-{{ section.id }} {
+    width: 100%;
+    height: {{ section.settings.divider_height }}px;
+    background: var(--divider-color);
+    opacity: {{ section.settings.divider_opacity | divided_by: 100.0 }};
+    margin-bottom: {{ section.settings.divider_bottom_spacing_desktop }}px;
+  }
+
+  .desktop-social-card__highlight-{{ section.id }} {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content:
+      {% if section.settings.text_alignment == 'left' %}
+        flex-start
+      {% elsif section.settings.text_alignment == 'center' %}
+        center
+      {% else %}
+        flex-end
+      {% endif %};
+    gap: {{ section.settings.highlight_gap }}px;
+    margin-bottom: {{ section.settings.highlight_bottom_spacing_desktop }}px;
+  }
+
+  .desktop-social-card__highlight-icon-{{ section.id }} {
+    width: {{ section.settings.highlight_icon_size_desktop }}px;
+    height: {{ section.settings.highlight_icon_size_desktop }}px;
+    flex: 0 0 {{ section.settings.highlight_icon_size_desktop }}px;
+    color: var(--highlight-icon-color);
+  }
+
+  .desktop-social-card__highlight-icon-{{ section.id }} svg,
+  .desktop-social-card__highlight-icon-{{ section.id }} img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .desktop-social-card__highlight-text-{{ section.id }} {
+    margin: 0;
+    font-family: {{ section.settings.subheading_font.family }}, {{ section.settings.subheading_font.fallback_families }};
+    font-weight: {{ section.settings.subheading_font.weight }};
+    font-size: {{ section.settings.highlight_text_size_desktop }}px;
+    line-height: 1.15;
+    text-transform: {{ section.settings.subheading_text_transform }};
+    letter-spacing: {{ section.settings.subheading_letter_spacing }}px;
+    color: var(--highlight-color);
+  }
+
+  .desktop-social-card__features-{{ section.id }} {
+    width: 100%;
+    list-style: none;
+    margin: 0 0 {{ section.settings.features_bottom_spacing_desktop }}px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: {{ section.settings.features_gap_desktop }}px;
+  }
+
+  .desktop-social-card__feature-{{ section.id }} {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content:
+      {% if section.settings.text_alignment == 'left' %}
+        flex-start
+      {% elsif section.settings.text_alignment == 'center' %}
+        center
+      {% else %}
+        flex-end
+      {% endif %};
+    gap: {{ section.settings.feature_item_gap }}px;
+  }
+
+  .desktop-social-card__feature-icon-wrap-{{ section.id }} {
+    width: {{ section.settings.feature_icon_size_desktop }}px;
+    height: {{ section.settings.feature_icon_size_desktop }}px;
+    min-width: {{ section.settings.feature_icon_size_desktop }}px;
+    flex: 0 0 {{ section.settings.feature_icon_size_desktop }}px;
+    margin-top: 0.18em;
+    color: var(--feature-icon-color);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .desktop-social-card__feature-icon-wrap-{{ section.id }} svg,
+  .desktop-social-card__feature-icon-wrap-{{ section.id }} img {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .desktop-social-card__feature-bullet-{{ section.id }} {
+    width: {{ section.settings.feature_bullet_size_desktop }}px;
+    height: {{ section.settings.feature_bullet_size_desktop }}px;
+    min-width: {{ section.settings.feature_bullet_size_desktop }}px;
+    margin-top: 0.28em;
+    background: var(--feature-bullet-color);
+    transform: rotate(45deg);
+    border-radius: 1px;
+  }
+
+  .desktop-social-card__feature-text-{{ section.id }} {
+    margin: 0;
+    font-family: {{ section.settings.body_font.family }}, {{ section.settings.body_font.fallback_families }};
+    font-weight: {{ section.settings.body_font.weight }};
+    font-size: {{ section.settings.feature_text_size_desktop }}px;
+    line-height: 1.2;
+    text-transform: {{ section.settings.body_text_transform }};
+    letter-spacing: {{ section.settings.body_letter_spacing }}px;
+    color: var(--feature-color);
+  }
+
+  .desktop-social-card__liquid-{{ section.id }} {
+    width: 100%;
+    margin-bottom: {{ section.settings.custom_liquid_bottom_spacing_desktop }}px;
+    font-family: {{ section.settings.body_font.family }}, {{ section.settings.body_font.fallback_families }};
+    font-weight: {{ section.settings.body_font.weight }};
+    font-size: {{ section.settings.custom_liquid_size_desktop }}px;
+    line-height: 1.25;
+    color: var(--liquid-color);
+  }
+
+  .desktop-social-card__spacer-{{ section.id }} {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .desktop-social-card__price-label-{{ section.id }} {
+    width: 100%;
+    margin: 0 0 {{ section.settings.price_label_bottom_spacing_desktop }}px;
+    font-family: {{ section.settings.subheading_font.family }}, {{ section.settings.subheading_font.fallback_families }};
+    font-weight: {{ section.settings.subheading_font.weight }};
+    font-size: {{ section.settings.price_label_size_desktop }}px;
+    line-height: 1.1;
+    text-transform: {{ section.settings.subheading_text_transform }};
+    letter-spacing: {{ section.settings.subheading_letter_spacing }}px;
+    color: var(--price-label-color);
+  }
+
+  .desktop-social-card__price-{{ section.id }} {
+    width: 100%;
+    margin: 0 0 {{ section.settings.price_bottom_spacing_desktop }}px;
+    font-family: {{ section.settings.price_font.family }}, {{ section.settings.price_font.fallback_families }};
+    font-weight: {{ section.settings.price_font.weight }};
+    font-size: {{ section.settings.price_size_desktop }}px;
+    line-height: 1;
+    text-transform: {{ section.settings.price_text_transform }};
+    letter-spacing: {{ section.settings.price_letter_spacing }}px;
+    color: var(--price-color);
+  }
+
+  .desktop-social-card__footer-{{ section.id }} {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    margin-top: auto;
+  }
+
+  .desktop-social-card__footer-button-{{ section.id }},
+  .desktop-social-card__footer-button-static-{{ section.id }} {
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: {{ section.settings.footer_button_height_desktop }}px;
+    padding: 10px {{ section.settings.footer_button_padding_horizontal }}px;
+    border-top: {{ section.settings.footer_button_border_top_width }}px solid var(--footer-border-color);
+    text-decoration: none;
+    background: var(--footer-bg);
+    color: var(--footer-text);
+    font-family: {{ section.settings.button_font.family }}, {{ section.settings.button_font.fallback_families }};
+    font-weight: {{ section.settings.button_font.weight }};
+    font-size: {{ section.settings.footer_button_font_size_desktop }}px;
+    line-height: 1;
+    text-transform: {{ section.settings.button_text_transform }};
+    letter-spacing: {{ section.settings.footer_button_letter_spacing }}px;
+    text-align: center;
+    transition: all 0.25s ease;
+  }
+
+  .desktop-social-card__footer-button-{{ section.id }}:hover {
+    background: var(--footer-bg-hover);
+    color: var(--footer-text-hover);
+    border-top-color: var(--footer-border-hover);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="zoom-in"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.12);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="zoom-out"] .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.08);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="zoom-out"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="pan-left"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.08) translateX(-4%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="pan-right"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.08) translateX(4%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="pan-up"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.08) translateY(-4%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="pan-down"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.08) translateY(4%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="tilt-left"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.07) rotate(-2deg);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="tilt-right"]:hover .desktop-social-card__media-{{ section.id }} img {
+    transform: scale(1.07) rotate(2deg);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="blur-to-clear"] .desktop-social-card__media-{{ section.id }} img {
+    filter: blur(3px) brightness(0.92);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="blur-to-clear"]:hover .desktop-social-card__media-{{ section.id }} img {
+    filter: blur(0) brightness(1);
+    transform: scale(1.04);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="grayscale-color"] .desktop-social-card__media-{{ section.id }} img {
+    filter: grayscale(100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="grayscale-color"]:hover .desktop-social-card__media-{{ section.id }} img {
+    filter: grayscale(0%);
+    transform: scale(1.05);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-image-hover="brightness-pop"]:hover .desktop-social-card__media-{{ section.id }} img {
+    filter: brightness(1.12) contrast(1.08) saturate(1.08);
+    transform: scale(1.06);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="fade"]::before {
+    background: linear-gradient(
+      135deg,
+      rgba(var(--hover-overlay-rgb-1), var(--hover-overlay-opacity)) 0%,
+      rgba(var(--hover-overlay-rgb-2), calc(var(--hover-overlay-opacity) * 0.7)) 100%
+    );
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="fade"]:hover::before {
+    opacity: 1;
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="sweep-left"]::before {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--hover-overlay-rgb-1), 0) 0%,
+      rgba(var(--hover-overlay-rgb-1), var(--hover-overlay-opacity)) 50%,
+      rgba(var(--hover-overlay-rgb-2), 0) 100%
+    );
+    transform: translateX(-100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="sweep-left"]:hover::before {
+    opacity: 1;
+    transform: translateX(100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="sweep-right"]::before {
+    background: linear-gradient(
+      270deg,
+      rgba(var(--hover-overlay-rgb-1), 0) 0%,
+      rgba(var(--hover-overlay-rgb-1), var(--hover-overlay-opacity)) 50%,
+      rgba(var(--hover-overlay-rgb-2), 0) 100%
+    );
+    transform: translateX(100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="sweep-right"]:hover::before {
+    opacity: 1;
+    transform: translateX(-100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="radial-glow"]::before {
+    background: radial-gradient(
+      circle at center,
+      rgba(var(--hover-overlay-rgb-1), var(--hover-overlay-opacity)) 0%,
+      rgba(var(--hover-overlay-rgb-2), calc(var(--hover-overlay-opacity) * 0.45)) 45%,
+      rgba(var(--hover-overlay-rgb-2), 0) 75%
+    );
+    transform: scale(0.72);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="radial-glow"]:hover::before {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="spotlight"]::before {
+    background: radial-gradient(
+      circle at 50% 30%,
+      rgba(255, 255, 255, calc(var(--hover-overlay-opacity) * 0.9)) 0%,
+      rgba(var(--hover-overlay-rgb-1), calc(var(--hover-overlay-opacity) * 0.55)) 18%,
+      rgba(var(--hover-overlay-rgb-2), 0) 55%
+    );
+    transform: scale(0.85);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="spotlight"]:hover::before {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="diagonal-reveal"]::before {
+    background: linear-gradient(
+      135deg,
+      rgba(var(--hover-overlay-rgb-1), var(--hover-overlay-opacity)) 0%,
+      rgba(var(--hover-overlay-rgb-2), calc(var(--hover-overlay-opacity) * 0.72)) 100%
+    );
+    clip-path: polygon(0 0, 0 0, 0 100%, 0 100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="diagonal-reveal"]:hover::before {
+    opacity: 1;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .desktop-social-card-{{ section.id }}[data-card-hover="border-glow"]:hover {
+    border-color: rgba(var(--hover-overlay-rgb-1), 1);
+    box-shadow:
+      0 0 0 1px rgba(var(--hover-overlay-rgb-1), 0.35),
+      0 0 24px rgba(var(--hover-overlay-rgb-1), 0.22),
+      {{ section.settings.card_shadow_x }}px
+      calc({{ section.settings.card_shadow_y }}px + 10px)
+      calc({{ section.settings.card_shadow_blur }}px + 16px)
+      {{ section.settings.card_shadow_spread }}px
+      rgba(0, 0, 0, var(--card-hover-shadow-opacity));
+  }
+
+    @media screen and (max-width: 1200px) {
+    .desktop-social-cards__grid-{{ section.id }} {
+      grid-template-columns: repeat({{ section.settings.columns_tablet }}, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .desktop-social-cards__grid-{{ section.id }} {
+      grid-template-columns: repeat({{ section.settings.columns_mobile }}, minmax(0, 1fr));
+    }
+
+        .desktop-social-card-{{ section.id }} {
+      min-height: {{ section.settings.card_min_height_mobile }}px;
+      margin:
+        {{ section.settings.card_margin_top_mobile }}px
+        {{ section.settings.card_margin_right_mobile }}px
+        {{ section.settings.card_margin_bottom_mobile }}px
+        {{ section.settings.card_margin_left_mobile }}px;
+    }
+        .desktop-social-card__image-divider-{{ section.id }} {
+      height: {{ section.settings.image_divider_height_mobile }}px;
+      margin:
+        {{ section.settings.image_divider_margin_top_mobile }}px
+        {{ section.settings.image_divider_margin_right_mobile }}px
+        {{ section.settings.image_divider_margin_bottom_mobile }}px
+        {{ section.settings.image_divider_margin_left_mobile }}px;
+    }
+    .desktop-social-card__media-{{ section.id }},
+    .desktop-social-card__media-placeholder-{{ section.id }} {
+      min-height: {{ section.settings.media_height_mobile }}px;
+    }
+
+        .desktop-social-card__content-{{ section.id }} {
+      padding:
+        {{ section.settings.card_content_padding_top_mobile }}px
+        {{ section.settings.card_content_padding_right_mobile }}px
+        {{ section.settings.card_content_padding_bottom_mobile }}px
+        {{ section.settings.card_content_padding_left_mobile }}px;
+    }
+    .desktop-social-card__logo-{{ section.id }} {
+      max-width: {{ section.settings.logo_max_width_mobile }}px;
+      margin-bottom: {{ section.settings.logo_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__titles-{{ section.id }} {
+      margin-bottom: {{ section.settings.titles_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__title-line-1-{{ section.id }} {
+      font-size: {{ section.settings.title_1_size_mobile }}px;
+    }
+
+    .desktop-social-card__title-line-2-{{ section.id }} {
+      font-size: {{ section.settings.title_2_size_mobile }}px;
+    }
+
+    .desktop-social-card__title-line-3-{{ section.id }} {
+      font-size: {{ section.settings.title_3_size_mobile }}px;
+    }
+
+    .desktop-social-card__divider-{{ section.id }} {
+      margin-bottom: {{ section.settings.divider_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__highlight-{{ section.id }} {
+      gap: {{ section.settings.highlight_gap_mobile }}px;
+      margin-bottom: {{ section.settings.highlight_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__highlight-icon-{{ section.id }} {
+      width: {{ section.settings.highlight_icon_size_mobile }}px;
+      height: {{ section.settings.highlight_icon_size_mobile }}px;
+      flex-basis: {{ section.settings.highlight_icon_size_mobile }}px;
+    }
+
+    .desktop-social-card__highlight-text-{{ section.id }} {
+      font-size: {{ section.settings.highlight_text_size_mobile }}px;
+    }
+
+    .desktop-social-card__features-{{ section.id }} {
+      gap: {{ section.settings.features_gap_mobile }}px;
+      margin-bottom: {{ section.settings.features_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__feature-icon-wrap-{{ section.id }} {
+      width: {{ section.settings.feature_icon_size_mobile }}px;
+      height: {{ section.settings.feature_icon_size_mobile }}px;
+      min-width: {{ section.settings.feature_icon_size_mobile }}px;
+      flex-basis: {{ section.settings.feature_icon_size_mobile }}px;
+    }
+
+    .desktop-social-card__feature-bullet-{{ section.id }} {
+      width: {{ section.settings.feature_bullet_size_mobile }}px;
+      height: {{ section.settings.feature_bullet_size_mobile }}px;
+      min-width: {{ section.settings.feature_bullet_size_mobile }}px;
+    }
+
+    .desktop-social-card__feature-text-{{ section.id }} {
+      font-size: {{ section.settings.feature_text_size_mobile }}px;
+    }
+
+    .desktop-social-card__liquid-{{ section.id }} {
+      font-size: {{ section.settings.custom_liquid_size_mobile }}px;
+      margin-bottom: {{ section.settings.custom_liquid_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__price-label-{{ section.id }} {
+      font-size: {{ section.settings.price_label_size_mobile }}px;
+      margin-bottom: {{ section.settings.price_label_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__price-{{ section.id }} {
+      font-size: {{ section.settings.price_size_mobile }}px;
+      margin-bottom: {{ section.settings.price_bottom_spacing_mobile }}px;
+    }
+
+    .desktop-social-card__footer-button-{{ section.id }},
+    .desktop-social-card__footer-button-static-{{ section.id }} {
+      min-height: {{ section.settings.footer_button_height_mobile }}px;
+      font-size: {{ section.settings.footer_button_font_size_mobile }}px;
+      letter-spacing: {{ section.settings.footer_button_letter_spacing_mobile }}px;
+    }
+  }
+{% endstyle %}
+
+<div class="desktop-social-cards-{{ section.id }}">
+  <div class="desktop-social-cards__inner-{{ section.id }}">
+    <div class="desktop-social-cards__grid-{{ section.id }}">
+      {% for block in section.blocks %}
+        {% liquid
+          assign linked_product = block.settings.product
+          assign final_url = ''
+          if linked_product != blank
+            assign final_url = linked_product.url
+          elsif block.settings.button_link != blank
+            assign final_url = block.settings.button_link
+          endif
+
+          assign card_gradient_css = ''
+          if block.settings.card_gradient_type == 'radial'
+            assign card_gradient_css = 'radial-gradient(circle at ' | append: block.settings.card_gradient_position | append: ', ' | append: block.settings.card_gradient_start | append: ' 0%, ' | append: block.settings.card_gradient_end | append: ' 100%)'
+          elsif block.settings.card_gradient_type == 'conic'
+            assign card_gradient_css = 'conic-gradient(from ' | append: block.settings.card_gradient_angle | append: 'deg at ' | append: block.settings.card_gradient_position | append: ', ' | append: block.settings.card_gradient_start | append: ', ' | append: block.settings.card_gradient_end | append: ', ' | append: block.settings.card_gradient_start | append: ')'
+          else
+            assign card_gradient_css = 'linear-gradient(' | append: block.settings.card_gradient_angle | append: 'deg, ' | append: block.settings.card_gradient_start | append: ' 0%, ' | append: block.settings.card_gradient_end | append: ' 100%)'
+          endif
+
+          assign hover_color_1_rgb = block.settings.hover_overlay_color_1 | color_to_rgb | remove: 'rgb(' | remove: ')' | replace: ', ', ','
+          assign hover_color_2_rgb = block.settings.hover_overlay_color_2 | color_to_rgb | remove: 'rgb(' | remove: ')' | replace: ', ', ','
+        %}
+
+        <div
+          class="desktop-social-card-{{ section.id }}"
+          data-image-hover="{{ block.settings.image_hover_animation }}"
+          data-card-hover="{{ block.settings.card_hover_overlay_animation }}"
+          {{ block.shopify_attributes }}
+          style="
+            --card-bg-solid: {{ block.settings.card_bg_color }};
+            --card-content-background: {{ card_gradient_css }};
+            --card-border-color: {{ block.settings.card_border_color }};
+            --accent-color: {{ block.settings.accent_color }};
+            --divider-color: {{ block.settings.divider_color }};
+            --image-divider-color: {{ block.settings.image_divider_color }};
+            --title-1-color: {{ block.settings.title_line_1_color }};
+            --title-2-color: {{ block.settings.title_line_2_color }};
+            --title-3-color: {{ block.settings.title_line_3_color }};
+            --highlight-color: {{ block.settings.highlight_text_color }};
+            --highlight-icon-color: {{ block.settings.highlight_icon_color }};
+            --feature-color: {{ block.settings.feature_text_color }};
+            --feature-icon-color: {{ block.settings.feature_icon_color }};
+            --feature-bullet-color: {{ block.settings.feature_bullet_color }};
+            --liquid-color: {{ block.settings.custom_liquid_color }};
+            --price-label-color: {{ block.settings.price_label_color }};
+            --price-color: {{ block.settings.price_color }};
+            --footer-bg: {{ block.settings.footer_button_bg_color }};
+            --footer-text: {{ block.settings.footer_button_text_color }};
+            --footer-border-color: {{ block.settings.footer_button_border_color }};
+            --footer-bg-hover: {{ block.settings.footer_button_bg_color_hover }};
+            --footer-text-hover: {{ block.settings.footer_button_text_color_hover }};
+            --footer-border-hover: {{ block.settings.footer_button_border_color_hover }};
+            --hover-overlay-rgb-1: {{ hover_color_1_rgb }};
+            --hover-overlay-rgb-2: {{ hover_color_2_rgb }};
+            --hover-overlay-opacity: {{ block.settings.hover_overlay_opacity | divided_by: 100.0 }};
+            --card-hover-lift: {{ block.settings.card_hover_lift }};
+            --card-hover-shadow-opacity: {{ block.settings.card_hover_shadow_opacity | divided_by: 100.0 }};
+            
+          "
+        >
+                            <div class="desktop-social-card__media-{{ section.id }}">
+            {% if block.settings.main_image != blank %}
+              {% if final_url != blank %}
+                <a href="{{ final_url }}" class="desktop-social-card__media-link-{{ section.id }}" aria-label="{{ block.settings.title_line_1 | default: block.settings.footer_button_text | escape }}">
+                  <img
+                    src="{{ block.settings.main_image | image_url: width: 1600 }}"
+                    alt="{{ block.settings.main_image.alt | escape }}"
+                    loading="lazy"
+                    width="{{ block.settings.main_image.width }}"
+                    height="{{ block.settings.main_image.height }}"
+                  >
+                </a>
+              {% else %}
+                <img
+                  src="{{ block.settings.main_image | image_url: width: 1600 }}"
+                  alt="{{ block.settings.main_image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.main_image.width }}"
+                  height="{{ block.settings.main_image.height }}"
+                >
+              {% endif %}
+            {% else %}
+              <div class="desktop-social-card__media-placeholder-{{ section.id }}">
+                {{ 'image' | placeholder_svg_tag }}
+              </div>
+            {% endif %}
+            <div class="desktop-social-card__media-overlay-{{ section.id }}"></div>
+          </div>
+
+          {% if section.settings.show_image_divider %}
+            <div class="desktop-social-card__image-divider-{{ section.id }}"></div>
+          {% endif %}
+
+          <div class="desktop-social-card__content-{{ section.id }}">
+            {% if block.settings.logo_image != blank %}
+              <div class="desktop-social-card__logo-{{ section.id }}">
+                <img
+                  src="{{ block.settings.logo_image | image_url: width: 600 }}"
+                  alt="{{ block.settings.logo_image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.logo_image.width }}"
+                  height="{{ block.settings.logo_image.height }}"
+                >
+              </div>
+            {% endif %}
+
+            {% if block.settings.title_line_1 != blank or block.settings.title_line_2 != blank or block.settings.title_line_3 != blank %}
+              <div class="desktop-social-card__titles-{{ section.id }}">
+                {% if block.settings.title_line_1 != blank %}
+                  <p class="desktop-social-card__title-line-1-{{ section.id }}">{{ block.settings.title_line_1 }}</p>
+                {% endif %}
+                {% if block.settings.title_line_2 != blank %}
+                  <p class="desktop-social-card__title-line-2-{{ section.id }}">{{ block.settings.title_line_2 }}</p>
+                {% endif %}
+                {% if block.settings.title_line_3 != blank %}
+                  <p class="desktop-social-card__title-line-3-{{ section.id }}">{{ block.settings.title_line_3 }}</p>
+                {% endif %}
+              </div>
+            {% endif %}
+
+            {% if block.settings.highlight_text != blank %}
+              <div class="desktop-social-card__highlight-{{ section.id }}">
+                {% if section.settings.show_highlight_icon %}
+                  <span class="desktop-social-card__highlight-icon-{{ section.id }}">
+                    {% if block.settings.highlight_icon_image != blank %}
+                      <img
+                        src="{{ block.settings.highlight_icon_image | image_url: width: 120 }}"
+                        alt="{{ block.settings.highlight_icon_image.alt | escape }}"
+                        loading="lazy"
+                        width="{{ block.settings.highlight_icon_image.width }}"
+                        height="{{ block.settings.highlight_icon_image.height }}"
+                      >
+                    {% elsif section.settings.highlight_icon_image != blank %}
+                      <img
+                        src="{{ section.settings.highlight_icon_image | image_url: width: 120 }}"
+                        alt="{{ section.settings.highlight_icon_image.alt | escape }}"
+                        loading="lazy"
+                        width="{{ section.settings.highlight_icon_image.width }}"
+                        height="{{ section.settings.highlight_icon_image.height }}"
+                      >
+                    {% else %}
+                      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                        <path d="M3 17h11v2H3v-2zm0-5h14v2H3v-2zm0-5h18v2H3V7zm15.5 7.5 4.5 4.5-1.4 1.4-4.5-4.5 1.4-1.4z"></path>
+                      </svg>
+                    {% endif %}
+                  </span>
+                {% endif %}
+                <p class="desktop-social-card__highlight-text-{{ section.id }}">{{ block.settings.highlight_text }}</p>
+              </div>
+            {% endif %}
+
+            {% if block.settings.features_list != blank %}
+              <ul class="desktop-social-card__features-{{ section.id }}">
+                {% assign features_list = block.settings.features_list | newline_to_br | split: '<br />' %}
+                {% for feature in features_list %}
+                  {% assign feature_clean = feature | strip %}
+                  {% if feature_clean != blank %}
+                    <li class="desktop-social-card__feature-{{ section.id }}">
+                      {% if section.settings.show_feature_icons %}
+                        <span class="desktop-social-card__feature-icon-wrap-{{ section.id }}">
+                          {% if block.settings.feature_icon_image != blank %}
+                            <img
+                              src="{{ block.settings.feature_icon_image | image_url: width: 120 }}"
+                              alt="{{ block.settings.feature_icon_image.alt | escape }}"
+                              loading="lazy"
+                              width="{{ block.settings.feature_icon_image.width }}"
+                              height="{{ block.settings.feature_icon_image.height }}"
+                            >
+                          {% elsif section.settings.feature_icon_image != blank %}
+                            <img
+                              src="{{ section.settings.feature_icon_image | image_url: width: 120 }}"
+                              alt="{{ section.settings.feature_icon_image.alt | escape }}"
+                              loading="lazy"
+                              width="{{ section.settings.feature_icon_image.width }}"
+                              height="{{ section.settings.feature_icon_image.height }}"
+                            >
+                          {% else %}
+                            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                              <path d="M12 2 22 12 12 22 2 12 12 2z"></path>
+                            </svg>
+                          {% endif %}
+                        </span>
+                      {% elsif section.settings.show_feature_bullets %}
+                        <span class="desktop-social-card__feature-bullet-{{ section.id }}"></span>
+                      {% endif %}
+                      <p class="desktop-social-card__feature-text-{{ section.id }}">{{ feature_clean }}</p>
+                    </li>
+                  {% endif %}
+                {% endfor %}
+              </ul>
+            {% endif %}
+
+            {% if block.settings.custom_liquid != blank %}
+              <div class="desktop-social-card__liquid-{{ section.id }}">
+                {{ block.settings.custom_liquid }}
+              </div>
+            {% endif %}
+
+            <div class="desktop-social-card__spacer-{{ section.id }}"></div>
+
+            {% if block.settings.price_label != blank %}
+              <p class="desktop-social-card__price-label-{{ section.id }}">{{ block.settings.price_label }}</p>
+            {% endif %}
+
+            {% if linked_product != blank %}
+              <div class="desktop-social-card__price-{{ section.id }}">
+                {{ linked_product.selected_or_first_available_variant.price | money }}
+                {{ cart.currency.iso_code }}
+              </div>
+            {% elsif block.settings.custom_price != blank %}
+              <div class="desktop-social-card__price-{{ section.id }}">
+                {{ block.settings.custom_price }}
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="desktop-social-card__footer-{{ section.id }}">
+            {% if block.settings.footer_button_text != blank %}
+              {% if final_url != blank %}
+                <a href="{{ final_url }}" class="desktop-social-card__footer-button-{{ section.id }}">
+                  {{ block.settings.footer_button_text }}
+                </a>
+              {% else %}
+                <div class="desktop-social-card__footer-button-static-{{ section.id }}">
+                  {{ block.settings.footer_button_text }}
+                </div>
+              {% endif %}
+            {% endif %}
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Desktop social cards",
+  "max_blocks": 24,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "color",
+      "id": "section_background",
+      "label": "Section background",
+      "default": "#111111"
+    },
+    {
+      "type": "range",
+      "id": "content_max_width",
+      "label": "Content max width",
+      "min": 1000,
+      "max": 2000,
+      "step": 20,
+      "unit": "px",
+      "default": 1600
+    },
+    {
+      "type": "range",
+      "id": "section_padding_top",
+      "label": "Top padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "section_padding_bottom",
+      "label": "Bottom padding",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "section_padding_horizontal",
+      "label": "Horizontal padding",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "grid_column_gap_desktop",
+      "label": "Grid horizontal gap desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "grid_row_gap_desktop",
+      "label": "Grid vertical gap desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "grid_column_gap_mobile",
+      "label": "Grid horizontal gap mobile",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "grid_row_gap_mobile",
+      "label": "Grid vertical gap mobile",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Cards per row on desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Cards per row on tablet",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Cards per row on mobile",
+      "options": [
+        { "value": "1", "label": "1" },
+        { "value": "2", "label": "2" }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "center"
+    },
+
+    {
+      "type": "header",
+      "content": "Image divider"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_image_divider",
+      "label": "Show divider after image",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "image_divider_height_desktop",
+      "label": "Image divider height desktop",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "image_divider_height_mobile",
+      "label": "Image divider height mobile",
+      "min": 1,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "image_divider_opacity",
+      "label": "Image divider opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_top_desktop",
+      "label": "Image divider margin top desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_right_desktop",
+      "label": "Image divider margin right desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_bottom_desktop",
+      "label": "Image divider margin bottom desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_left_desktop",
+      "label": "Image divider margin left desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_top_mobile",
+      "label": "Image divider margin top mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_right_mobile",
+      "label": "Image divider margin right mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_bottom_mobile",
+      "label": "Image divider margin bottom mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "image_divider_margin_left_mobile",
+      "label": "Image divider margin left mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+
+    {
+      "type": "header",
+      "content": "Container / card"
+    },
+    {
+      "type": "range",
+      "id": "card_min_height_desktop",
+      "label": "Card minimum height desktop",
+      "min": 400,
+      "max": 1400,
+      "step": 20,
+      "unit": "px",
+      "default": 760
+    },
+    {
+      "type": "range",
+      "id": "card_min_height_mobile",
+      "label": "Card minimum height mobile",
+      "min": 0,
+      "max": 1200,
+      "step": 20,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "media_height_desktop",
+      "label": "Image height desktop",
+      "min": 100,
+      "max": 600,
+      "step": 10,
+      "unit": "px",
+      "default": 260
+    },
+    {
+      "type": "range",
+      "id": "media_height_mobile",
+      "label": "Image height mobile",
+      "min": 100,
+      "max": 420,
+      "step": 10,
+      "unit": "px",
+      "default": 220
+    },
+
+    {
+      "type": "header",
+      "content": "Card outer margin desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_margin_top_desktop",
+      "label": "Card margin top desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_margin_right_desktop",
+      "label": "Card margin right desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_margin_bottom_desktop",
+      "label": "Card margin bottom desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_margin_left_desktop",
+      "label": "Card margin left desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+
+    {
+      "type": "header",
+      "content": "Card outer margin mobile"
+    },
+    {
+      "type": "range",
+      "id": "card_margin_top_mobile",
+      "label": "Card margin top mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_margin_right_mobile",
+      "label": "Card margin right mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_margin_bottom_mobile",
+      "label": "Card margin bottom mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_margin_left_mobile",
+      "label": "Card margin left mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+
+    {
+      "type": "header",
+      "content": "Card content padding desktop"
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_top_desktop",
+      "label": "Content padding top desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_right_desktop",
+      "label": "Content padding right desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_bottom_desktop",
+      "label": "Content padding bottom desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_left_desktop",
+      "label": "Content padding left desktop",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 22
+    },
+
+    {
+      "type": "header",
+      "content": "Card content padding mobile"
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_top_mobile",
+      "label": "Content padding top mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_right_mobile",
+      "label": "Content padding right mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_bottom_mobile",
+      "label": "Content padding bottom mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_content_padding_left_mobile",
+      "label": "Content padding left mobile",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+
+    {
+      "type": "range",
+      "id": "card_border_width",
+      "label": "Card border width",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "card_shadow_x",
+      "label": "Card shadow X",
+      "min": -20,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_shadow_y",
+      "label": "Card shadow Y",
+      "min": -20,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "card_shadow_blur",
+      "label": "Card shadow blur",
+      "min": 0,
+      "max": 80,
+      "step": 2,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "card_shadow_spread",
+      "label": "Card shadow spread",
+      "min": -20,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "card_shadow_opacity",
+      "label": "Card shadow opacity",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 10
+    },
+
+    {
+      "type": "header",
+      "content": "Image overlay"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity_top",
+      "label": "Overlay opacity top",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 5
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity_middle",
+      "label": "Overlay opacity middle",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity_bottom",
+      "label": "Overlay opacity bottom",
+      "min": 0,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 40
+    },
+
+    {
+      "type": "header",
+      "content": "Fonts"
+    },
+    {
+      "type": "font_picker",
+      "id": "heading_font",
+      "label": "Heading font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "font_picker",
+      "id": "subheading_font",
+      "label": "Subheading font",
+      "default": "assistant_n6"
+    },
+    {
+      "type": "font_picker",
+      "id": "body_font",
+      "label": "Body font",
+      "default": "assistant_n4"
+    },
+    {
+      "type": "font_picker",
+      "id": "price_font",
+      "label": "Price font",
+      "default": "assistant_n7"
+    },
+    {
+      "type": "font_picker",
+      "id": "button_font",
+      "label": "Footer button font",
+      "default": "assistant_n7"
+    },
+
+    {
+      "type": "header",
+      "content": "Text transforms / letter spacing"
+    },
+    {
+      "type": "select",
+      "id": "heading_text_transform",
+      "label": "Heading transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "subheading_text_transform",
+      "label": "Subheading transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "body_text_transform",
+      "label": "Body transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "select",
+      "id": "price_text_transform",
+      "label": "Price transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "select",
+      "id": "button_text_transform",
+      "label": "Footer button transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "lowercase", "label": "Lowercase" },
+        { "value": "capitalize", "label": "Capitalize" }
+      ],
+      "default": "uppercase"
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing",
+      "min": -2,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "subheading_letter_spacing",
+      "label": "Subheading letter spacing",
+      "min": -2,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 1
+    },
+    {
+      "type": "range",
+      "id": "body_letter_spacing",
+      "label": "Body letter spacing",
+      "min": -2,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "price_letter_spacing",
+      "label": "Price letter spacing",
+      "min": -2,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "footer_button_letter_spacing",
+      "label": "Footer button letter spacing desktop",
+      "min": -2,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+    {
+      "type": "range",
+      "id": "footer_button_letter_spacing_mobile",
+      "label": "Footer button letter spacing mobile",
+      "min": -2,
+      "max": 12,
+      "step": 1,
+      "unit": "px",
+      "default": 2
+    },
+
+    {
+      "type": "header",
+      "content": "Sizes desktop"
+    },
+    {
+      "type": "range",
+      "id": "logo_max_width_desktop",
+      "label": "Logo max width desktop",
+      "min": 40,
+      "max": 300,
+      "step": 5,
+      "unit": "px",
+      "default": 120
+    },
+    {
+      "type": "range",
+      "id": "logo_bottom_spacing_desktop",
+      "label": "Logo bottom spacing desktop",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "titles_bottom_spacing_desktop",
+      "label": "Titles bottom spacing desktop",
+      "min": 0,
+      "max": 50,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "title_1_size_desktop",
+      "label": "Title line 1 size desktop",
+      "min": 10,
+      "max": 60,
+      "step": 1,
+      "unit": "px",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "title_2_size_desktop",
+      "label": "Title line 2 size desktop",
+      "min": 10,
+      "max": 80,
+      "step": 1,
+      "unit": "px",
+      "default": 34
+    },
+    {
+      "type": "range",
+      "id": "title_3_size_desktop",
+      "label": "Title line 3 size desktop",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "highlight_icon_size_desktop",
+      "label": "Highlight icon size desktop",
+      "min": 8,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "highlight_gap",
+      "label": "Highlight row gap desktop",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "highlight_bottom_spacing_desktop",
+      "label": "Highlight bottom spacing desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "highlight_text_size_desktop",
+      "label": "Highlight text size desktop",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "feature_icon_size_desktop",
+      "label": "Feature icon size desktop",
+      "min": 6,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "feature_bullet_size_desktop",
+      "label": "Feature bullet size desktop",
+      "min": 4,
+      "max": 18,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "feature_item_gap",
+      "label": "Feature item gap",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "features_gap_desktop",
+      "label": "Features row gap desktop",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "features_bottom_spacing_desktop",
+      "label": "Features bottom spacing desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "feature_text_size_desktop",
+      "label": "Feature text size desktop",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "custom_liquid_size_desktop",
+      "label": "Custom liquid size desktop",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "custom_liquid_bottom_spacing_desktop",
+      "label": "Custom liquid bottom spacing desktop",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "price_label_size_desktop",
+      "label": "Price label size desktop",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "price_label_bottom_spacing_desktop",
+      "label": "Price label bottom spacing desktop",
+      "min": 0,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "price_size_desktop",
+      "label": "Price size desktop",
+      "min": 14,
+      "max": 56,
+      "step": 1,
+      "unit": "px",
+      "default": 22
+    },
+    {
+      "type": "range",
+      "id": "price_bottom_spacing_desktop",
+      "label": "Price bottom spacing desktop",
+      "min": 0,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "range",
+      "id": "footer_button_font_size_desktop",
+      "label": "Footer button size desktop",
+      "min": 10,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "footer_button_height_desktop",
+      "label": "Footer button height desktop",
+      "min": 30,
+      "max": 120,
+      "step": 2,
+      "unit": "px",
+      "default": 46
+    },
+
+    {
+      "type": "header",
+      "content": "Sizes mobile"
+    },
+    {
+      "type": "range",
+      "id": "logo_max_width_mobile",
+      "label": "Logo max width mobile",
+      "min": 30,
+      "max": 240,
+      "step": 5,
+      "unit": "px",
+      "default": 100
+    },
+    {
+      "type": "range",
+      "id": "logo_bottom_spacing_mobile",
+      "label": "Logo bottom spacing mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "titles_bottom_spacing_mobile",
+      "label": "Titles bottom spacing mobile",
+      "min": 0,
+      "max": 40,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "title_1_size_mobile",
+      "label": "Title line 1 size mobile",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "title_2_size_mobile",
+      "label": "Title line 2 size mobile",
+      "min": 10,
+      "max": 50,
+      "step": 1,
+      "unit": "px",
+      "default": 28
+    },
+    {
+      "type": "range",
+      "id": "title_3_size_mobile",
+      "label": "Title line 3 size mobile",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "highlight_icon_size_mobile",
+      "label": "Highlight icon size mobile",
+      "min": 8,
+      "max": 32,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "highlight_gap_mobile",
+      "label": "Highlight row gap mobile",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "highlight_bottom_spacing_mobile",
+      "label": "Highlight bottom spacing mobile",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "highlight_text_size_mobile",
+      "label": "Highlight text size mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "feature_icon_size_mobile",
+      "label": "Feature icon size mobile",
+      "min": 6,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "feature_bullet_size_mobile",
+      "label": "Feature bullet size mobile",
+      "min": 4,
+      "max": 14,
+      "step": 1,
+      "unit": "px",
+      "default": 7
+    },
+    {
+      "type": "range",
+      "id": "features_gap_mobile",
+      "label": "Features row gap mobile",
+      "min": 0,
+      "max": 16,
+      "step": 1,
+      "unit": "px",
+      "default": 6
+    },
+    {
+      "type": "range",
+      "id": "features_bottom_spacing_mobile",
+      "label": "Features bottom spacing mobile",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "feature_text_size_mobile",
+      "label": "Feature text size mobile",
+      "min": 10,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "custom_liquid_size_mobile",
+      "label": "Custom liquid size mobile",
+      "min": 10,
+      "max": 22,
+      "step": 1,
+      "unit": "px",
+      "default": 13
+    },
+    {
+      "type": "range",
+      "id": "custom_liquid_bottom_spacing_mobile",
+      "label": "Custom liquid bottom spacing mobile",
+      "min": 0,
+      "max": 30,
+      "step": 2,
+      "unit": "px",
+      "default": 10
+    },
+    {
+      "type": "range",
+      "id": "price_label_size_mobile",
+      "label": "Price label size mobile",
+      "min": 10,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "price_label_bottom_spacing_mobile",
+      "label": "Price label bottom spacing mobile",
+      "min": 0,
+      "max": 20,
+      "step": 1,
+      "unit": "px",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "price_size_mobile",
+      "label": "Price size mobile",
+      "min": 14,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "range",
+      "id": "price_bottom_spacing_mobile",
+      "label": "Price bottom spacing mobile",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 14
+    },
+    {
+      "type": "range",
+      "id": "footer_button_font_size_mobile",
+      "label": "Footer button size mobile",
+      "min": 10,
+      "max": 28,
+      "step": 1,
+      "unit": "px",
+      "default": 15
+    },
+    {
+      "type": "range",
+      "id": "footer_button_height_mobile",
+      "label": "Footer button height mobile",
+      "min": 28,
+      "max": 100,
+      "step": 2,
+      "unit": "px",
+      "default": 42
+    },
+
+    {
+      "type": "header",
+      "content": "Shared controls"
+    },
+    {
+      "type": "color",
+      "id": "fallback_text_color",
+      "label": "Fallback text color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_highlight_icon",
+      "label": "Show highlight icon",
+      "default": true
+    },
+    {
+      "type": "image_picker",
+      "id": "highlight_icon_image",
+      "label": "Default highlight icon image"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_feature_icons",
+      "label": "Show feature icons",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_feature_bullets",
+      "label": "Show feature bullets fallback",
+      "default": false
+    },
+    {
+      "type": "image_picker",
+      "id": "feature_icon_image",
+      "label": "Default feature icon image"
+    },
+    {
+      "type": "range",
+      "id": "footer_button_padding_horizontal",
+      "label": "Footer button horizontal padding",
+      "min": 0,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "footer_button_border_top_width",
+      "label": "Footer button top border width",
+      "min": 0,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "card",
+      "name": "Card",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "main_image",
+          "label": "Main image"
+        },
+        {
+          "type": "image_picker",
+          "id": "logo_image",
+          "label": "Logo image"
+        },
+        {
+          "type": "image_picker",
+          "id": "highlight_icon_image",
+          "label": "Highlight icon image override"
+        },
+        {
+          "type": "image_picker",
+          "id": "feature_icon_image",
+          "label": "Feature icon image override"
+        },
+        {
+          "type": "product",
+          "id": "product",
+          "label": "Linked product"
+        },
+        {
+          "type": "text",
+          "id": "custom_price",
+          "label": "Custom price fallback",
+          "default": "$169.00 CAD",
+          "info": "Used only when no product is selected."
+        },
+        {
+          "type": "text",
+          "id": "title_line_1",
+          "label": "Title line 1",
+          "default": "Original"
+        },
+        {
+          "type": "text",
+          "id": "title_line_2",
+          "label": "Title line 2",
+          "default": "Custom"
+        },
+        {
+          "type": "text",
+          "id": "title_line_3",
+          "label": "Title line 3",
+          "default": "Hockey Sticks"
+        },
+        {
+          "type": "text",
+          "id": "highlight_text",
+          "label": "Highlight text",
+          "default": "1-3 days to process & ship"
+        },
+        {
+          "type": "textarea",
+          "id": "features_list",
+          "label": "Features list",
+          "default": "420-350 grams\nAll carbon options\nAll flex points\n11 available curves\n30/60-day warranty"
+        },
+        {
+          "type": "liquid",
+          "id": "custom_liquid",
+          "label": "Custom liquid",
+          "default": "<p>Optional custom liquid area.</p>"
+        },
+        {
+          "type": "text",
+          "id": "price_label",
+          "label": "Price label",
+          "default": "Starting at"
+        },
+        {
+          "type": "text",
+          "id": "footer_button_text",
+          "label": "Footer button text",
+          "default": "Shop now"
+        },
+        {
+          "type": "url",
+          "id": "button_link",
+          "label": "Custom button link",
+          "info": "Used only when no product is selected."
+        },
+
+        {
+          "type": "header",
+          "content": "Hover animations"
+        },
+        {
+          "type": "select",
+          "id": "image_hover_animation",
+          "label": "Main image hover animation",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "zoom-in", "label": "Zoom in" },
+            { "value": "zoom-out", "label": "Zoom out" },
+            { "value": "pan-left", "label": "Pan left" },
+            { "value": "pan-right", "label": "Pan right" },
+            { "value": "pan-up", "label": "Pan up" },
+            { "value": "pan-down", "label": "Pan down" },
+            { "value": "tilt-left", "label": "Tilt left" },
+            { "value": "tilt-right", "label": "Tilt right" },
+            { "value": "blur-to-clear", "label": "Blur to clear" },
+            { "value": "grayscale-color", "label": "Grayscale to color" },
+            { "value": "brightness-pop", "label": "Brightness pop" }
+          ],
+          "default": "zoom-in"
+        },
+        {
+          "type": "select",
+          "id": "card_hover_overlay_animation",
+          "label": "Card hover background animation",
+          "options": [
+            { "value": "none", "label": "None" },
+            { "value": "fade", "label": "Soft fade" },
+            { "value": "sweep-left", "label": "Sweep left to right" },
+            { "value": "sweep-right", "label": "Sweep right to left" },
+            { "value": "radial-glow", "label": "Radial glow" },
+            { "value": "spotlight", "label": "Spotlight" },
+            { "value": "diagonal-reveal", "label": "Diagonal reveal" },
+            { "value": "border-glow", "label": "Border glow only" }
+          ],
+          "default": "radial-glow"
+        },
+        {
+          "type": "color",
+          "id": "hover_overlay_color_1",
+          "label": "Hover overlay color 1",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "hover_overlay_color_2",
+          "label": "Hover overlay color 2",
+          "default": "#000000"
+        },
+        {
+          "type": "range",
+          "id": "hover_overlay_opacity",
+          "label": "Hover overlay opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 30
+        },
+        {
+          "type": "range",
+          "id": "card_hover_lift",
+          "label": "Card hover lift",
+          "min": 0,
+          "max": 30,
+          "step": 1,
+          "unit": "px",
+          "default": 8
+        },
+        {
+          "type": "range",
+          "id": "card_hover_shadow_opacity",
+          "label": "Card hover shadow opacity",
+          "min": 0,
+          "max": 100,
+          "step": 5,
+          "unit": "%",
+          "default": 25
+        },
+
+        {
+          "type": "header",
+          "content": "Card background / gradient"
+        },
+        {
+          "type": "color",
+          "id": "card_bg_color",
+          "label": "Card solid background",
+          "default": "#000000"
+        },
+        {
+          "type": "select",
+          "id": "card_gradient_type",
+          "label": "Gradient type",
+          "options": [
+            { "value": "linear", "label": "Linear" },
+            { "value": "radial", "label": "Radial" },
+            { "value": "conic", "label": "Conic" }
+          ],
+          "default": "linear"
+        },
+        {
+          "type": "range",
+          "id": "card_gradient_angle",
+          "label": "Gradient angle",
+          "min": 0,
+          "max": 360,
+          "step": 5,
+          "unit": "deg",
+          "default": 180
+        },
+        {
+          "type": "select",
+          "id": "card_gradient_position",
+          "label": "Gradient position",
+          "options": [
+            { "value": "center center", "label": "Center" },
+            { "value": "top center", "label": "Top center" },
+            { "value": "bottom center", "label": "Bottom center" },
+            { "value": "center left", "label": "Center left" },
+            { "value": "center right", "label": "Center right" },
+            { "value": "top left", "label": "Top left" },
+            { "value": "top right", "label": "Top right" },
+            { "value": "bottom left", "label": "Bottom left" },
+            { "value": "bottom right", "label": "Bottom right" }
+          ],
+          "default": "center center"
+        },
+        {
+          "type": "color",
+          "id": "card_gradient_start",
+          "label": "Gradient start",
+          "default": "#121212"
+        },
+        {
+          "type": "color",
+          "id": "card_gradient_end",
+          "label": "Gradient end",
+          "default": "#000000"
+        },
+        {
+          "type": "color",
+          "id": "card_border_color",
+          "label": "Card border color",
+          "default": "#2b2b2b"
+        },
+        {
+          "type": "color",
+          "id": "accent_color",
+          "label": "Accent color",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "image_divider_color",
+          "label": "Image divider color",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "title_line_1_color",
+          "label": "Title line 1 color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "title_line_2_color",
+          "label": "Title line 2 color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "title_line_3_color",
+          "label": "Title line 3 color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "highlight_text_color",
+          "label": "Highlight text color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "highlight_icon_color",
+          "label": "Highlight icon color",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "feature_text_color",
+          "label": "Feature text color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "feature_icon_color",
+          "label": "Feature icon color",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "feature_bullet_color",
+          "label": "Feature bullet color",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "custom_liquid_color",
+          "label": "Custom liquid color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "price_label_color",
+          "label": "Price label color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "price_color",
+          "label": "Price color",
+          "default": "#ffffff"
+        },
+
+        {
+          "type": "header",
+          "content": "Footer button colors"
+        },
+        {
+          "type": "color",
+          "id": "footer_button_bg_color",
+          "label": "Footer button background",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "footer_button_text_color",
+          "label": "Footer button text color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "footer_button_border_color",
+          "label": "Footer button border color",
+          "default": "#e31f2b"
+        },
+        {
+          "type": "color",
+          "id": "footer_button_bg_color_hover",
+          "label": "Footer button hover background",
+          "default": "#b31520"
+        },
+        {
+          "type": "color",
+          "id": "footer_button_text_color_hover",
+          "label": "Footer button hover text color",
+          "default": "#ffffff"
+        },
+        {
+          "type": "color",
+          "id": "footer_button_border_color_hover",
+          "label": "Footer button hover border color",
+          "default": "#b31520"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Desktop social cards",
+      "blocks": [
+        {
+          "type": "card",
+          "settings": {
+            "title_line_1": "Original",
+            "title_line_2": "Custom",
+            "title_line_3": "Hockey Sticks",
+            "highlight_text": "Live the custom experience",
+            "features_list": "420-350 grams\nAll carbon options\nAll flex points\n11 available curves\n30/60-day warranty",
+            "custom_price": "$169.00 CAD",
+            "price_label": "Starting at",
+            "footer_button_text": "Go custom",
+            "image_hover_animation": "zoom-in",
+            "card_hover_overlay_animation": "radial-glow",
+            "hover_overlay_color_1": "#e31f2b",
+            "hover_overlay_color_2": "#000000",
+            "hover_overlay_opacity": 30,
+            "card_hover_lift": 8,
+            "card_hover_shadow_opacity": 25,
+            "card_gradient_type": "linear",
+            "card_gradient_angle": 180,
+            "card_gradient_position": "center center",
+            "card_gradient_start": "#150909",
+            "card_gradient_end": "#000000",
+            "accent_color": "#e31f2b",
+            "image_divider_color": "#e31f2b",
+            "highlight_icon_color": "#e31f2b",
+            "feature_icon_color": "#e31f2b",
+            "feature_bullet_color": "#e31f2b",
+            "footer_button_bg_color": "#e31f2b",
+            "footer_button_border_color": "#e31f2b",
+            "footer_button_bg_color_hover": "#b31520",
+            "footer_button_border_color_hover": "#b31520"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title_line_1": "Hyperion",
+            "title_line_2": "Power of Light",
+            "highlight_text": "1-3 days to process & ship",
+            "features_list": "350/375 grams\n24K sapphire carbon & boron\n65, 75, 85 flex\n3 available curves\n30-day warranty",
+            "custom_price": "$199.00 CAD",
+            "price_label": "Starting at",
+            "footer_button_text": "Get hyped",
+            "image_hover_animation": "pan-right",
+            "card_hover_overlay_animation": "spotlight",
+            "hover_overlay_color_1": "#48a9f8",
+            "hover_overlay_color_2": "#07172b",
+            "hover_overlay_opacity": 30,
+            "card_hover_lift": 8,
+            "card_hover_shadow_opacity": 25,
+            "card_gradient_type": "linear",
+            "card_gradient_angle": 180,
+            "card_gradient_position": "center center",
+            "card_gradient_start": "#07172b",
+            "card_gradient_end": "#000000",
+            "accent_color": "#48a9f8",
+            "image_divider_color": "#48a9f8",
+            "highlight_icon_color": "#48a9f8",
+            "feature_icon_color": "#48a9f8",
+            "feature_bullet_color": "#8fc7ff",
+            "footer_button_bg_color": "#a9cbe4",
+            "footer_button_text_color": "#111111",
+            "footer_button_border_color": "#a9cbe4",
+            "footer_button_bg_color_hover": "#8cbad8",
+            "footer_button_text_color_hover": "#111111",
+            "footer_button_border_color_hover": "#8cbad8"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title_line_1": "Pro Stock",
+            "title_line_2": "Blackout Sticks",
+            "highlight_text": "1-3 days to process & ship",
+            "features_list": "375 grams\n24K carbon\n65, 75, 85 flex\n4 available curves\n30-day warranty",
+            "custom_price": "$169.00 CAD",
+            "price_label": "Starting at",
+            "footer_button_text": "Choose your pro stock",
+            "image_hover_animation": "brightness-pop",
+            "card_hover_overlay_animation": "border-glow",
+            "hover_overlay_color_1": "#10c9a1",
+            "hover_overlay_color_2": "#031712",
+            "hover_overlay_opacity": 30,
+            "card_hover_lift": 8,
+            "card_hover_shadow_opacity": 25,
+            "card_gradient_type": "linear",
+            "card_gradient_angle": 180,
+            "card_gradient_position": "center center",
+            "card_gradient_start": "#031712",
+            "card_gradient_end": "#000000",
+            "accent_color": "#10c9a1",
+            "image_divider_color": "#10c9a1",
+            "highlight_icon_color": "#10c9a1",
+            "feature_icon_color": "#10c9a1",
+            "feature_bullet_color": "#10c9a1",
+            "footer_button_bg_color": "#10b899",
+            "footer_button_border_color": "#10b899",
+            "footer_button_bg_color_hover": "#0b8f79",
+            "footer_button_border_color_hover": "#0b8f79"
+          }
+        },
+        {
+          "type": "card",
+          "settings": {
+            "title_line_1": "Helios",
+            "title_line_2": "Junior Hockey Stick",
+            "highlight_text": "1-3 days to process & ship",
+            "features_list": "270 grams\n18K silver carbon & boron\n30, 40 flex\nCHS92 curve\n30-day warranty",
+            "custom_price": "$149.00 CAD",
+            "price_label": "Starting at",
+            "footer_button_text": "Choose your Helios",
+            "image_hover_animation": "grayscale-color",
+            "card_hover_overlay_animation": "fade",
+            "hover_overlay_color_1": "#cad6dc",
+            "hover_overlay_color_2": "#151b20",
+            "hover_overlay_opacity": 25,
+            "card_hover_lift": 8,
+            "card_hover_shadow_opacity": 25,
+            "card_gradient_type": "linear",
+            "card_gradient_angle": 180,
+            "card_gradient_position": "center center",
+            "card_gradient_start": "#151b20",
+            "card_gradient_end": "#000000",
+            "accent_color": "#cad6dc",
+            "image_divider_color": "#cad6dc",
+            "highlight_icon_color": "#cad6dc",
+            "feature_icon_color": "#cad6dc",
+            "feature_bullet_color": "#cad6dc",
+            "footer_button_bg_color": "#d6e2e8",
+            "footer_button_text_color": "#111111",
+            "footer_button_border_color": "#d6e2e8",
+            "footer_button_bg_color_hover": "#bccdd6",
+            "footer_button_text_color_hover": "#111111",
+            "footer_button_border_color_hover": "#bccdd6"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

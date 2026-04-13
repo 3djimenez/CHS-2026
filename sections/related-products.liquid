@@ -1,0 +1,363 @@
+{{ 'section-related-products.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+assign section_width = section.settings.section_width
+   assign columns_desktop = section.settings.columns_desktop
+   assign columns_mobile = section.settings.columns_mobile
+   assign stack_products = section.settings.enable_stack_products
+   assign products_to_show = section.settings.products_to_show
+   assign enable_overflow_visible = section.settings.enable_overflow_visible
+   assign column_gap = section.settings.column_gap | append: 'rem'
+   assign column_gap_mobile = section.settings.column_gap_mobile | append: 'rem'
+   assign swipe_on_mobile =section.settings.swipe_on_mobile
+   assign arrows = true
+   if stack_products or products_to_show <= columns_desktop
+    assign arrows = false
+   endif
+   assign product_id = product.id
+   if template contains 'cart' and cart != empty
+		assign product_id = cart.items[0].product_id
+	endif
+-%}
+{%- capture right_mobile -%}
+  {%- if columns_mobile == '1' -%}20%{%- else -%} {{ column_gap_mobile }} {%- endif -%}
+{%- endcapture -%}
+{%- capture carousel_mobile -%}{%- if swipe_on_mobile -%} false {%- else -%} true {%- endif -%}{%- endcapture -%}
+{%- if settings.card_show_quick_buy -%}
+  {{ 'quick-add.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+  <script src="{{ 'quick-add.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+
+<div class="section-related-products section-padding section-bg {% if enable_overflow_visible %} overflow-hidden {% else %} overflow-hidden lg:overflow-visible {% endif %}" {% render 'section-properties' %}> 
+  <div class="{{ section_width }}">
+  <product-recommendations
+    class="related-products product-recommendations isolate{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}"
+    data-url="{{ routes.product_recommendations_url }}?section_id={{ section.id }}&product_id={{ product_id }}&limit={{ products_to_show }}"
+  style="--column-product:{{ columns_desktop }};--column-product-mobile:{{ columns_mobile }};--column-gap:{{ column_gap }};--column-gap-mobile:{{ column_gap_mobile }};">
+    {% if recommendations.performed and recommendations.products_count > 0 %}
+      <div class="related-products--inner">
+        {% render 'section-header', layout_header: section.settings.layout, subheading: section.settings.subheading, heading: section.settings.heading, description: section.settings.description, class:"related-products-header", heading_size: section.settings.heading_size_section, heading_tag: section.settings.heading_tag %} 
+        <splide-carousel>  
+        <div id="related-products"
+          class="splide-slider splide related-products-slider" 
+          data-splide='{"type":"slide", "perPage":{{ columns_desktop }},"rewind":false,"pagination":false,"arrows":{{ arrows }},"autoplay":false,"pauseOnHover":true,"pauseOnFocus":true, "gap": "{{ column_gap }}", "destroy": {{ stack_products }},
+          "breakpoints":{
+                "640": {"perPage":{{ columns_mobile }}, "destroy":{{ carousel_mobile }}, "arrows":false, "gap": "{{ column_gap_mobile }}", "padding":{"right":"{{ right_mobile }}"}, "perMove": 1, "speed":400}
+              }
+            }' 
+          aria-labelledby="complementary-products--heading">
+            
+            <div class="splide__track mb:splide-right-overflow{% if enable_overflow_visible %} splide-right-overflow {% endif %}">
+                <div class="splide__list related-products-list">
+                  {% for recommendation in recommendations.products %}
+                    <div class="splide__slide">
+                      <div class="h-full {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" style="--animation-order:{{ forloop.index }};">
+                      {%- capture product_placeholder -%}product-{% cycle '1', '2', '3', '4', '5', '6' %}{%- endcapture -%}
+                      {% render 'card-product', 
+                            card_product: recommendation, 
+                            product_placeholder: product_placeholder,
+                            section_width: section_width, 
+                            columns: columns_desktop   
+                      %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+            </div>
+            <div class="splide__arrows splide__arrows--ltr ">
+                <button
+                    class="splide__arrow splide__arrow--prev "
+                    type="button"
+                >
+                {% render 'icon-arrow-right' %}
+                </button>
+                <button
+                    class="splide__arrow splide__arrow--next "
+                    type="button"
+                >
+                {% render 'icon-arrow-right' %}
+                </button>
+            </div>
+            {%- if section.settings.show_progress_bar and stack_products == false -%}
+              {%- if products_to_show > columns_desktop -%}
+                  <div class="splide-carousel-progress w-100 lg:w-3/12 mx-auto no-js-hidden {% if swipe_on_mobile == false %} hidden lg:block {% endif %}">
+                  <div class="splide-carousel-progress-bar"></div>
+                </div>
+              {%- endif -%}
+            {%- endif -%}
+          </div>
+        </splide-carousel>
+      </div>
+    {% endif %}
+  </product-recommendations>
+  </div>
+</div>
+
+{% schema %}
+{
+  "name": "Related products",
+  "tag": "section",
+  "class": "section",
+  "settings": [
+    {
+      "type": "paragraph",
+       "content": "Dynamic recommendations use order and product information to change and improve over time. [Learn more](https:\/\/help.shopify.com\/themes\/development\/recommended-products)"
+    },
+    {
+        "type": "select",
+        "id": "section_width",
+        "label": "Width",
+        "options": [
+            {
+            "value": "container",
+            "label": "Container"
+            },
+            {
+            "value": "container-fluid",
+            "label": "Stretched"
+            },
+            {
+            "value": "w-full",
+            "label": "Full width"
+            }
+        ],
+        "default": "container"
+    },
+    {
+      "type": "header",
+      "content": "Section header"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Sub heading"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "You may also like",
+      "label": "Heading"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "Heading tag",
+      "options": [
+          {
+              "value": "h1",
+              "label": "H1"
+          },
+          {
+              "value": "h2",
+              "label": "H2"
+          },
+          {
+              "value": "h3",
+              "label": "H3"
+          },
+          {
+              "value": "h4",
+              "label": "H4"
+          },
+          {
+              "value": "h5",
+              "label": "H5"
+          },
+          {
+              "value": "h6",
+              "label": "H6"
+          },
+          {
+              "value": "p",
+              "label": "Paragraph"
+          },
+          {
+              "value": "div",
+              "label": "Div"
+          }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "select",
+      "id": "heading_size_section",
+      "label": "Heading size",
+      "options": [
+          {
+              "value": "h1",
+              "label": "Heading 1"
+          },
+          {
+              "value": "h2",
+              "label": "Heading 2"
+          },
+          {
+              "value": "h3",
+              "label": "Heading 3"
+          },
+          {
+              "value": "h4",
+              "label": "Heading 4"
+          },
+          {
+              "value": "h5",
+              "label": "Heading 5"
+          },
+          {
+              "value": "h6",
+              "label": "Heading 6"
+          }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Description",
+      "default": "<p>Describe your featured collection here</p>"
+    },
+    {
+        "type": "select",
+        "id": "layout",
+        "label": "Layout",
+        "options": [
+            {
+                "value": "horizontal",
+                "label": "Horizontal"
+            },
+            {
+                "value": "vertical",
+                "label": "Vertical"
+            }
+        ],
+        "default": "vertical"
+    },
+    {
+      "type": "header",
+      "content": "Grid"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_stack_products",
+      "label": "Stack products",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_progress_bar",
+      "label": "Show carousel progress bar",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_overflow_visible",
+      "label": "Enable overflow visible",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 10,
+      "step": 1,
+      "default": 4,
+      "label": "Maximum products to show"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "default": 4,
+      "label": "Columns on desktop"
+    },
+    {
+      "type": "range",
+      "id": "column_gap",
+      "min": 0,
+      "max": 8,
+      "step": 0.5,
+      "default": 3,
+      "unit": "rem",
+      "label": "Gap (desktop)"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Layout"
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "default": "2",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1 column"
+        },
+        {
+          "value": "2",
+          "label": "2 columns"
+        }
+      ]
+    },
+    {
+      "type": "range",
+      "id": "column_gap_mobile",
+      "min": 0,
+      "max": 5,
+      "step": 0.5,
+      "default": 2,
+      "unit": "rem",
+      "label": "Gap (mobile)"
+    },
+    {
+      "type": "checkbox",
+      "id": "swipe_on_mobile",
+      "default": false,
+      "label": "Enable swipe on mobile"
+    },
+    {
+        "type": "header",
+        "content": "Colors"
+    },
+    {
+        "type": "color",
+        "id": "bg_color",
+        "label": "Background"
+    },
+    {
+        "type": "color",
+        "id": "text_color",
+        "label": "Text"
+    },
+    {
+      "type": "header",
+      "content": "Section padding"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,264 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-page",
+      "disabled": true,
+      "settings": {
+        "section_width": "container-narrow",
+        "show_default_heading": true,
+        "bg_color": "",
+        "text_color": "",
+        "padding_top": 60,
+        "padding_bottom": 60
+      }
+    },
+    "breadcrumbs_MY3cAY": {
+      "type": "breadcrumbs",
+      "settings": {
+        "section_width": "container",
+        "alignment": "center",
+        "text_size": "text-size-small",
+        "bg_color": "#f6f1e4",
+        "text_color": "",
+        "padding_top": 8,
+        "padding_bottom": 8
+      }
+    },
+    "brand_vendor_hXD9iw": {
+      "type": "brand-vendor",
+      "blocks": {
+        "character_cnk7GM": {
+          "type": "character",
+          "settings": {
+            "character": "A",
+            "linklist": "a-1"
+          }
+        },
+        "character_7gGjWE": {
+          "type": "character",
+          "settings": {
+            "character": "B",
+            "linklist": "b"
+          }
+        },
+        "character_f4birV": {
+          "type": "character",
+          "settings": {
+            "character": "C",
+            "linklist": "c"
+          }
+        },
+        "character_TkdM8m": {
+          "type": "character",
+          "settings": {
+            "character": "D",
+            "linklist": ""
+          }
+        },
+        "character_FiYdC6": {
+          "type": "character",
+          "settings": {
+            "character": "E",
+            "linklist": ""
+          }
+        },
+        "character_LjiA9E": {
+          "type": "character",
+          "settings": {
+            "character": "F",
+            "linklist": ""
+          }
+        },
+        "character_EdAcXE": {
+          "type": "character",
+          "settings": {
+            "character": "G",
+            "linklist": ""
+          }
+        },
+        "character_qBDXNA": {
+          "type": "character",
+          "settings": {
+            "character": "H",
+            "linklist": ""
+          }
+        },
+        "character_VpAdWE": {
+          "type": "character",
+          "settings": {
+            "character": "I",
+            "linklist": ""
+          }
+        },
+        "character_jnYArM": {
+          "type": "character",
+          "settings": {
+            "character": "J",
+            "linklist": ""
+          }
+        },
+        "character_epchg7": {
+          "type": "character",
+          "settings": {
+            "character": "K",
+            "linklist": ""
+          }
+        },
+        "character_Cm9RJi": {
+          "type": "character",
+          "settings": {
+            "character": "L",
+            "linklist": ""
+          }
+        },
+        "character_6jzeeH": {
+          "type": "character",
+          "settings": {
+            "character": "M",
+            "linklist": ""
+          }
+        },
+        "character_nfgHng": {
+          "type": "character",
+          "settings": {
+            "character": "N",
+            "linklist": ""
+          }
+        },
+        "character_ibW4EV": {
+          "type": "character",
+          "settings": {
+            "character": "O",
+            "linklist": ""
+          }
+        },
+        "character_JnTfdg": {
+          "type": "character",
+          "settings": {
+            "character": "P",
+            "linklist": ""
+          }
+        },
+        "character_gMBdVW": {
+          "type": "character",
+          "settings": {
+            "character": "Q",
+            "linklist": ""
+          }
+        },
+        "character_nGycQY": {
+          "type": "character",
+          "settings": {
+            "character": "R",
+            "linklist": ""
+          }
+        },
+        "character_rP3cRK": {
+          "type": "character",
+          "settings": {
+            "character": "S",
+            "linklist": ""
+          }
+        },
+        "character_qV8adq": {
+          "type": "character",
+          "settings": {
+            "character": "T",
+            "linklist": ""
+          }
+        },
+        "character_cHh74i": {
+          "type": "character",
+          "settings": {
+            "character": "U",
+            "linklist": ""
+          }
+        },
+        "character_D4kHUw": {
+          "type": "character",
+          "settings": {
+            "character": "V",
+            "linklist": ""
+          }
+        },
+        "character_dR8mYb": {
+          "type": "character",
+          "settings": {
+            "character": "W",
+            "linklist": ""
+          }
+        },
+        "character_E4AGcF": {
+          "type": "character",
+          "settings": {
+            "character": "X",
+            "linklist": ""
+          }
+        },
+        "character_GjJBGN": {
+          "type": "character",
+          "settings": {
+            "character": "Y",
+            "linklist": ""
+          }
+        },
+        "character_LGxQfK": {
+          "type": "character",
+          "settings": {
+            "character": "Z",
+            "linklist": ""
+          }
+        },
+        "character_q7xm37": {
+          "type": "character",
+          "settings": {
+            "character": "0-9",
+            "linklist": "0-9"
+          }
+        }
+      },
+      "block_order": [
+        "character_cnk7GM",
+        "character_7gGjWE",
+        "character_f4birV",
+        "character_TkdM8m",
+        "character_FiYdC6",
+        "character_LjiA9E",
+        "character_EdAcXE",
+        "character_qBDXNA",
+        "character_VpAdWE",
+        "character_jnYArM",
+        "character_epchg7",
+        "character_Cm9RJi",
+        "character_6jzeeH",
+        "character_nfgHng",
+        "character_ibW4EV",
+        "character_JnTfdg",
+        "character_gMBdVW",
+        "character_nGycQY",
+        "character_rP3cRK",
+        "character_qV8adq",
+        "character_cHh74i",
+        "character_D4kHUw",
+        "character_dR8mYb",
+        "character_E4AGcF",
+        "character_GjJBGN",
+        "character_LGxQfK",
+        "character_q7xm37"
+      ],
+      "name": "Brand & Vendor",
+      "settings": {
+        "section_width": "container",
+        "bg_color": "",
+        "text_color": "",
+        "padding_top": 36,
+        "padding_bottom": 64
+      }
+    }
+  },
+  "order": [
+    "main",
+    "breadcrumbs_MY3cAY",
+    "brand_vendor_hXD9iw"
+  ]
+}

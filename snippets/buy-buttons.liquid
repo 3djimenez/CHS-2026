@@ -1,0 +1,345 @@
+{% comment %}
+  Renders product buy-buttons.
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} product form id.
+  - section_id: {String} id of section to which this snippet belongs.
+  - show_pickup_availability: {Boolean} for the pickup availability.
+  - buy_buttons_custom_class: {String} optional wrapper class.
+  - buy_buttons_box_class: {String} optional extra class for styling.
+  - buy_buttons_bg: {String} optional custom background color.
+  - buy_buttons_text: {String} optional custom text color.
+  - buy_buttons_border: {String} optional custom border color.
+  - buy_buttons_hover_bg: {String} optional custom hover background color.
+  - buy_buttons_hover_text: {String} optional custom hover text color.
+  - buy_buttons_hover_border: {String} optional custom hover border color.
+{% endcomment %}
+
+{%- liquid
+  assign buy_btn_style = ''
+  if buy_buttons_bg != blank
+    assign buy_btn_style = buy_btn_style | append: 'background:' | append: buy_buttons_bg | append: ';'
+  endif
+  if buy_buttons_text != blank
+    assign buy_btn_style = buy_btn_style | append: 'color:' | append: buy_buttons_text | append: ';'
+  endif
+  if buy_buttons_border != blank
+    assign buy_btn_style = buy_btn_style | append: 'border-color:' | append: buy_buttons_border | append: ';'
+  endif
+-%}
+
+<div {{ block.shopify_attributes }}>
+        <style>
+          #shopify-section-{{ section_id }} .product-form__buttons {
+            --buy-btn-bg: {% if buy_buttons_bg != blank %}{{ buy_buttons_bg }}{% else %}initial{% endif %};
+            --buy-btn-text: {% if buy_buttons_text != blank %}{{ buy_buttons_text }}{% else %}initial{% endif %};
+            --buy-btn-border: {% if buy_buttons_border != blank %}{{ buy_buttons_border }}{% else %}initial{% endif %};
+
+            --buy-btn-hover-bg: {% if buy_buttons_hover_bg != blank %}{{ buy_buttons_hover_bg }}{% else %}var(--buy-btn-bg){% endif %};
+            --buy-btn-hover-text: {% if buy_buttons_hover_text != blank %}{{ buy_buttons_hover_text }}{% else %}var(--buy-btn-text){% endif %};
+            --buy-btn-hover-border: {% if buy_buttons_hover_border != blank %}{{ buy_buttons_hover_border }}{% else %}var(--buy-btn-border){% endif %};
+
+            --buy-btn-font-size: {{ buy_buttons_font_size | default: 18 }}px;
+            --buy-btn-font-size-mobile: {{ buy_buttons_font_size_mobile | default: 16 }}px;
+            --buy-btn-font-weight: {{ buy_buttons_font_weight | default: 700 }};
+            --buy-btn-line-height: {{ buy_buttons_line_height | default: 1.2 }};
+            --buy-btn-letter-spacing: {{ buy_buttons_letter_spacing | default: 0 }}px;
+            --buy-btn-text-transform: {{ buy_buttons_text_transform | default: 'uppercase' }};
+            --buy-btn-font-family: {% if buy_buttons_font_family != blank %}{{ buy_buttons_font_family }}{% else %}inherit{% endif %};
+
+            --buy-btn-padding-top: {{ buy_buttons_padding_top | default: 14 }}px;
+            --buy-btn-padding-bottom: {{ buy_buttons_padding_bottom | default: 14 }}px;
+            --buy-btn-padding-left: {{ buy_buttons_padding_left | default: 20 }}px;
+            --buy-btn-padding-right: {{ buy_buttons_padding_right | default: 20 }}px;
+
+            --buy-btn-min-height: {{ buy_buttons_min_height | default: 52 }}px;
+            --buy-btn-min-height-mobile: {{ buy_buttons_min_height_mobile | default: 48 }}px;
+            --buy-btn-gap: {{ buy_buttons_gap | default: 20 }}px;
+
+            --buy-btn-border-width: {{ buy_buttons_border_width | default: 1 }}px;
+            --buy-btn-border-radius: {{ buy_buttons_border_radius | default: 0 }}px;
+            --buy-btn-transition-duration: {{ buy_buttons_transition_duration | default: 0.25 }}s;
+
+            gap: var(--buy-btn-gap) !important;
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.button--full-width {
+            {% if buy_buttons_bg != blank %}background: var(--buy-btn-bg) !important;{% endif %}
+            {% if buy_buttons_text != blank %}color: var(--buy-btn-text) !important;{% endif %}
+            {% if buy_buttons_border != blank %}border-color: var(--buy-btn-border) !important;{% endif %}
+
+            border-width: var(--buy-btn-border-width) !important;
+            border-style: solid !important;
+            border-radius: var(--buy-btn-border-radius) !important;
+            min-height: var(--buy-btn-min-height) !important;
+            padding-top: var(--buy-btn-padding-top) !important;
+            padding-bottom: var(--buy-btn-padding-bottom) !important;
+            padding-left: var(--buy-btn-padding-left) !important;
+            padding-right: var(--buy-btn-padding-right) !important;
+
+            font-size: var(--buy-btn-font-size) !important;
+            font-weight: var(--buy-btn-font-weight) !important;
+            line-height: var(--buy-btn-line-height) !important;
+            letter-spacing: var(--buy-btn-letter-spacing) !important;
+            text-transform: var(--buy-btn-text-transform) !important;
+            font-family: var(--buy-btn-font-family) !important;
+
+            transition:
+              background-color var(--buy-btn-transition-duration) ease,
+              color var(--buy-btn-transition-duration) ease,
+              border-color var(--buy-btn-transition-duration) ease,
+              opacity var(--buy-btn-transition-duration) ease !important;
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary span {
+            {% if buy_buttons_text != blank %}color: var(--buy-btn-text) !important;{% endif %}
+            font-size: inherit !important;
+            font-weight: inherit !important;
+            line-height: inherit !important;
+            letter-spacing: inherit !important;
+            text-transform: inherit !important;
+            font-family: inherit !important;
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit::before,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit::after,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn::before,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn::after,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary::before,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary::after {
+            background: transparent !important;
+            box-shadow: none !important;
+            border-radius: inherit !important;
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit:hover:not([disabled]),
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit:focus-visible:not([disabled]),
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn:hover:not([disabled]),
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn:focus-visible:not([disabled]),
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary:hover:not([disabled]),
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary:focus-visible:not([disabled]) {
+            {% if buy_buttons_hover_bg != blank %}background: var(--buy-btn-hover-bg) !important;{% endif %}
+            {% if buy_buttons_hover_text != blank %}color: var(--buy-btn-hover-text) !important;{% endif %}
+            {% if buy_buttons_hover_border != blank %}border-color: var(--buy-btn-hover-border) !important;{% endif %}
+            box-shadow: none !important;
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit:hover:not([disabled]) span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit:focus-visible:not([disabled]) span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn:hover:not([disabled]) span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn:focus-visible:not([disabled]) span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary:hover:not([disabled]) span,
+          #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary:focus-visible:not([disabled]) span {
+            {% if buy_buttons_hover_text != blank %}color: var(--buy-btn-hover-text) !important;{% endif %}
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons.custom-box .shopify-payment-button__button--unbranded {
+            {% if buy_buttons_bg != blank %}background: var(--buy-btn-bg) !important;{% endif %}
+            {% if buy_buttons_text != blank %}color: var(--buy-btn-text) !important;{% endif %}
+            {% if buy_buttons_border != blank %}border-color: var(--buy-btn-border) !important;{% endif %}
+
+            border-width: var(--buy-btn-border-width) !important;
+            border-style: solid !important;
+            border-radius: var(--buy-btn-border-radius) !important;
+            min-height: var(--buy-btn-min-height) !important;
+            padding-top: var(--buy-btn-padding-top) !important;
+            padding-bottom: var(--buy-btn-padding-bottom) !important;
+            padding-left: var(--buy-btn-padding-left) !important;
+            padding-right: var(--buy-btn-padding-right) !important;
+
+            font-size: var(--buy-btn-font-size) !important;
+            font-weight: var(--buy-btn-font-weight) !important;
+            line-height: var(--buy-btn-line-height) !important;
+            letter-spacing: var(--buy-btn-letter-spacing) !important;
+            text-transform: var(--buy-btn-text-transform) !important;
+            font-family: var(--buy-btn-font-family) !important;
+
+            transition:
+              background-color var(--buy-btn-transition-duration) ease,
+              color var(--buy-btn-transition-duration) ease,
+              border-color var(--buy-btn-transition-duration) ease,
+              opacity var(--buy-btn-transition-duration) ease !important;
+          }
+
+          #shopify-section-{{ section_id }} .product-form__buttons.custom-box .shopify-payment-button__button--unbranded:hover:not([disabled]),
+          #shopify-section-{{ section_id }} .product-form__buttons.custom-box .shopify-payment-button__button--unbranded:focus-visible:not([disabled]) {
+            {% if buy_buttons_hover_bg != blank %}background: var(--buy-btn-hover-bg) !important;{% endif %}
+            {% if buy_buttons_hover_text != blank %}color: var(--buy-btn-hover-text) !important;{% endif %}
+            {% if buy_buttons_hover_border != blank %}border-color: var(--buy-btn-hover-border) !important;{% endif %}
+          }
+
+          @media screen and (max-width: 749px) {
+            #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit,
+            #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn,
+            #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.btn-primary,
+            #shopify-section-{{ section_id }} .product-form__buttons .product-form__submit.button--full-width,
+            #shopify-section-{{ section_id }} .product-form__buttons.custom-box .shopify-payment-button__button--unbranded {
+              font-size: var(--buy-btn-font-size-mobile) !important;
+              min-height: var(--buy-btn-min-height-mobile) !important;
+            }
+          }
+        </style>
+
+  {%- if product != blank -%}
+    {%- liquid
+      assign gift_card_recipient_feature_active = false
+      if block.settings.show_gift_card_recipient and product.gift_card?
+        assign gift_card_recipient_feature_active = true
+      endif
+
+      assign show_dynamic_checkout = false
+      if block.settings.show_dynamic_checkout and gift_card_recipient_feature_active == false
+        assign show_dynamic_checkout = true
+      endif
+
+      assign check_against_inventory = true
+      if product.selected_or_first_available_variant.inventory_management != 'shopify' or product.selected_or_first_available_variant.inventory_policy == 'continue'
+        assign check_against_inventory = false
+      endif
+
+      assign quantity_rule_soldout = false
+      if product.selected_or_first_available_variant.quantity_rule.min > product.selected_or_first_available_variant.inventory_quantity and check_against_inventory
+        assign quantity_rule_soldout = true
+      endif
+    -%}
+
+    <product-form
+      class="product-form"
+      data-hide-errors="{{ gift_card_recipient_feature_active }}"
+      data-section-id="{{ section_id }}"
+    >
+      <div class="product-form__error-message-wrapper" role="alert" hidden>
+        {% render 'icon-error' %}
+        <span class="product-form__error-message"></span>
+      </div>
+
+      {%- form 'product',
+        product,
+        id: product_form_id,
+        class: 'form',
+        novalidate: 'novalidate',
+        data-type: 'add-to-cart-form'
+      -%}
+        <input
+          type="hidden"
+          name="id"
+          value="{{ product.selected_or_first_available_variant.id }}"
+          {% if product.selected_or_first_available_variant.available == false or quantity_rule_soldout %}
+            disabled
+          {% endif %}
+          class="product-variant-id"
+        >
+
+        {%- if gift_card_recipient_feature_active -%}
+          {%- render 'gift-card-recipient-form', product: product, form: form, section: section -%}
+        {%- endif -%}
+
+        <div class="product-form__buttons grid gap-5{% if block.settings.show_two_columns %} lg:grid-cols-2 grid-cols-1{% else %} grid-cols-1{% endif %}{% if buy_buttons_custom_class != blank %} {{ buy_buttons_custom_class }}{% endif %}{% if buy_buttons_box_class != blank %} {{ buy_buttons_box_class }}{% endif %}">
+          <button
+            id="ProductSubmitButton-{{ section_id }}"
+            type="submit"
+            name="add"
+            {% if product.metafields.ortheme.preorder %}
+              data-preorder="true"
+            {% endif %}
+            class="product-form__submit btn button--full-width {% if show_dynamic_checkout %}btn-outline{% else %}btn-primary{% endif %}"
+            {% if buy_btn_style != blank %}
+              style="{{ buy_btn_style }}"
+            {% endif %}
+            {% if product.selected_or_first_available_variant.available == false or quantity_rule_soldout %}
+              disabled
+            {% endif %}
+          >
+            <span>
+              {%- if product.selected_or_first_available_variant.available == false or quantity_rule_soldout -%}
+                {{ 'products.product.sold_out' | t }}
+              {%- else -%}
+                {%- if product.metafields.ortheme.preorder -%}
+                  {{ 'products.product.pre_order' | t }}
+                {%- else -%}
+                  {{ 'products.product.add_to_cart' | t }}
+                {%- endif -%}
+              {%- endif -%}
+            </span>
+            {%- render 'loading-spinner' -%}
+          </button>
+
+          {%- if show_dynamic_checkout -%}
+            {{ form | payment_button }}
+          {%- endif -%}
+        </div>
+      {%- endform -%}
+    </product-form>
+  {%- else -%}
+    <div class="product-form">
+      <div class="product-form__buttons{% if buy_buttons_custom_class != blank %} {{ buy_buttons_custom_class }}{% endif %}{% if buy_buttons_box_class != blank %} {{ buy_buttons_box_class }}{% endif %}">
+        <button
+          type="submit"
+          name="add"
+          class="product-form__submit btn button--full-width btn-primary"
+          {% if buy_btn_style != blank %}
+            style="{{ buy_btn_style }}"
+          {% endif %}
+          disabled
+        >
+          {{ 'products.product.sold_out' | t }}
+        </button>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {% if block.settings.show_back_in_stock %}
+    <div id="sold-out-message-{{ section_id }}" class="{% if product.selected_or_first_available_variant.available %} hidden {% endif %} mb-8 product-back-in-stock">
+      <modal-opener
+        class="product-popup-modal__opener product__info-inner w-full"
+        data-modal="#modal-back-in-stock-{{ section_id }}-{{ block.id }}"
+      >
+        <button
+          id="ProductPopup-{{ block.id }}"
+          class="product-popup-modal__button btn btn-outline w-full"
+          type="button"
+          aria-haspopup="dialog"
+        >
+          {{ block.settings.text_back_in_stock }}
+        </button>
+      </modal-opener>
+    </div>
+  {% endif %}
+
+  {%- if show_pickup_availability -%}
+    {{ 'component-pickup-availability.css' | asset_url | stylesheet_tag }}
+
+    {%- assign pick_up_availabilities = product.selected_or_first_available_variant.store_availabilities | where: 'pick_up_enabled', true -%}
+
+    <pickup-availability
+      class="product__pickup-availabilities quick-add-hidden"
+      {% if product.selected_or_first_available_variant.available and pick_up_availabilities.size > 0 %}
+        available
+      {% endif %}
+      data-root-url="{{ routes.root_url }}"
+      data-variant-id="{{ product.selected_or_first_available_variant.id }}"
+      data-has-only-default-variant="{{ product.has_only_default_variant }}"
+      data-product-page-color-scheme="gradient"
+    >
+      <template>
+        <pickup-availability-preview class="pickup-availability-preview">
+          {% render 'icon-unavailable' %}
+          <div class="pickup-availability-info">
+            <p class="pickup-availability-title">{{ 'products.product.pickup_availability.unavailable' | t }}</p>
+            <button class="pickup-availability-button link link--text underlined-link">
+              {{ 'products.product.pickup_availability.refresh' | t }}
+            </button>
+          </div>
+        </pickup-availability-preview>
+      </template>
+    </pickup-availability>
+
+    <script src="{{ 'pickup-availability.js' | asset_url }}" defer="defer"></script>
+  {%- endif -%}
+</div>

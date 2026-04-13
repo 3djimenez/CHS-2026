@@ -1,0 +1,1026 @@
+{% comment %}theme-check-disable UndefinedObject{% endcomment %}
+{{ 'section-footer.css' | asset_url | stylesheet_tag }} 
+{{ 'component-list-menu.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-payment.css' | asset_url | stylesheet_tag }}
+{{ 'component-list-social.css' | asset_url | stylesheet_tag }}
+{%- style -%}
+  #shopify-section-{{ section.id }} .footer-menu__list {
+    list-style: none;
+  }
+
+  #shopify-section-{{ section.id }} .footer-menu__link {
+    text-decoration: none;
+    transition: color 0.25s ease, opacity 0.25s ease;
+  }
+{%- endstyle -%}
+
+{%- liquid
+    assign has_social_icons = true
+    if settings.social_facebook_link == blank and settings.social_instagram_link == blank and settings.social_youtube_link == blank and settings.social_tiktok_link == blank and settings.social_twitter_link == blank and settings.social_pinterest_link == blank and settings.social_snapchat_link == blank and settings.social_tumblr_link == blank and settings.social_vimeo_link == blank
+      assign has_social_icons = false
+    endif
+
+    assign border_color_newsletter = section.settings.border_color_newsletter
+    assign padding_top =  section.settings.padding_top
+    assign padding_bottom =  section.settings.padding_bottom
+  -%}
+{%- capture animate_slide_in -%}{% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}{%- endcapture -%}
+<footer class="footer footer__section {% if  section.settings.show_divider %} border-t {% endif %}" style="--section-padding-top: {{ padding_top |  append: 'px' }};--section-padding-bottom: {{ padding_bottom |  append: 'px' }};" >
+    <div class="footer__content-top {{ section.settings.section_width }}">
+      {%- if section.blocks.size > 0 -%}
+        <div class="footer__blocks-wrapper flex md:flex-row flex-col gap-x-12 lg:gap-x-20 xl:gap-x-36 justify-between {% if settings.animations_reveal_on_scroll %} scroll-trigger animate--slide-in{% endif %}" {% if settings.animations_reveal_on_scroll %} data-cascade {% endif %} >
+          {%- for block in section.blocks -%}
+  {%- case block.type -%}
+    {%- when '@app' -%}
+      <div class="footer-block footer-block--apps {{ animate_slide_in }}" {{ block.shopify_attributes }} {% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order: {{ forloop.index }};"{% endif %}>
+        {%- if block.settings.heading != blank -%}
+          <div class="footer-block__heading {{ section.settings.heading_size }}">{{- block.settings.heading -}}</div>
+        {%- endif -%}
+        <div class="footer-block__details-content">
+          {% render block %}
+        </div>
+      </div>
+
+    {%- when 'text' -%}
+      <div class="footer-block footer-block--text {{ animate_slide_in }} {% if block.settings.open_details %} footer-block--mobile{% endif %}" {{ block.shopify_attributes }} {% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order: {{ forloop.index }};"{% endif %}>
+        {%- capture text_content -%}
+          <div class="flex flex-col gap-y-8">
+            {%- if block.settings.image != blank -%}
+              {%- assign image_size_2x = block.settings.image_width | times: 2 | at_most: 5760 -%}
+              <div class="footer-block__image-wrapper" style="max-width: min(100%, {{ block.settings.image_width }}px);">
+                <img
+                  srcset="{{ block.settings.image | image_url: width: block.settings.image_width }}, {{ block.settings.image | image_url: width: image_size_2x }} 2x"
+                  src="{{ block.settings.image | image_url: width: 760 }}"
+                  alt="{{ block.settings.image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.image.width }}"
+                  height="{{ block.settings.image.height }}"
+                >
+              </div>
+            {%- endif -%}
+            <div class="rte">{{ block.settings.subtext }}</div>
+            {%- if block.settings.show_social and has_social_icons -%}
+              {%- render 'social-icons', class: 'footer__list-social -ml-3 !pl-0' -%}
+            {%- endif -%}
+          </div>
+        {%- endcapture -%}
+
+        {%- if block.settings.open_details -%}
+          {%- if block.settings.heading != blank -%}
+            <div class="footer-block__heading {{ section.settings.heading_size }}">
+              {{- block.settings.heading -}}
+            </div>
+          {%- endif -%}
+          <div class="footer-block__details-content">
+            {{ text_content }}
+          </div>
+        {%- else -%}
+          <collapsible-details>
+            <details data-responsive="true">
+              <summary id="Summary-{{ block.id }}-{{ section.id }}">
+                <div class="summary__title">
+                  {%- if block.settings.heading != blank -%}
+                    <div class="footer-block__heading {{ section.settings.heading_size }}">
+                      {{- block.settings.heading -}}
+                    </div>
+                  {%- endif -%}
+                </div>
+                {% render 'icon-caret' %}
+              </summary>
+              <div class="collapsible__content" role="region" aria-labelledby="Summary-{{ block.id }}-{{ section.id }}">
+                <div class="collapsible__content-inner footer-block__details-content rte">
+                  {{ text_content }}
+                </div>
+              </div>
+            </details>
+          </collapsible-details>
+        {%- endif -%}
+      </div>
+
+  {%- when 'link_list' -%}
+  <div
+    class="footer-block footer-block--menu {{ animate_slide_in }}"
+    {{ block.shopify_attributes }}
+    {% if settings.animations_reveal_on_scroll %}
+      data-cascade
+      style="--animation-order: {{ forloop.index }};"
+    {% endif %}
+  >
+    {%- if block.settings.menu != blank -%}
+      {%- capture footer_menu_heading_style -%}
+        {% if block.settings.heading_color != blank %}color: {{ block.settings.heading_color }};{% endif %}
+        font-size: {{ block.settings.heading_font_size }}px;
+        font-weight: {{ block.settings.heading_font_weight }};
+        line-height: {{ block.settings.heading_line_height }};
+        letter-spacing: {{ block.settings.heading_letter_spacing }}px;
+        text-transform: {{ block.settings.heading_text_transform }};
+        text-align: {{ block.settings.text_align }};
+      {%- endcapture -%}
+
+      {%- capture footer_menu_list_style -%}
+        gap: {{ block.settings.link_spacing }}px;
+        text-align: {{ block.settings.text_align }};
+      {%- endcapture -%}
+
+      {%- if block.settings.open_details -%}
+        {%- if block.settings.heading != blank -%}
+          <div
+            class="footer-block__heading footer-menu__heading {{ section.settings.heading_size }} md:mb-8"
+            style="{{ footer_menu_heading_style | strip }}"
+          >
+            {{- block.settings.heading -}}
+          </div>
+        {%- endif -%}
+
+        <div class="footer-block__details-content">
+          <ul class="pl-0 list-unstyled flex flex-col footer-menu__list" style="{{ footer_menu_list_style | strip }}">
+            {%- for link in block.settings.menu.links -%}
+              <li class="footer-menu__item">
+                <a
+                  href="{{ link.url }}"
+                  class="footer-menu__link no-underline{% if link.active %} list-menu__item--active{% endif %}"
+                  style="
+                    {% if block.settings.link_color != blank %}color: {{ block.settings.link_color }};{% endif %}
+                    font-size: {{ block.settings.link_font_size }}px;
+                    font-weight: {{ block.settings.link_font_weight }};
+                    line-height: {{ block.settings.link_line_height }};
+                    letter-spacing: {{ block.settings.link_letter_spacing }}px;
+                    text-transform: {{ block.settings.link_text_transform }};
+                  "
+                  {% if block.settings.link_hover_color != blank %}
+                    onmouseover="this.style.color='{{ block.settings.link_hover_color }}'"
+                    onmouseout="this.style.color='{{ block.settings.link_color }}'"
+                  {% endif %}
+                >
+                  {{ link.title }}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </div>
+      {%- else -%}
+        <collapsible-details>
+          <details data-responsive="true" open>
+            <summary id="Summary-{{ block.id }}-{{ section.id }}">
+              <div class="summary__title">
+                {%- if block.settings.heading != blank -%}
+                  <div
+                    class="footer-block__heading footer-menu__heading {{ section.settings.heading_size }}"
+                    style="{{ footer_menu_heading_style | strip }}"
+                  >
+                    {{- block.settings.heading -}}
+                  </div>
+                {%- endif -%}
+              </div>
+              {% render 'icon-caret' %}
+            </summary>
+
+            <div class="collapsible__content" role="region" aria-labelledby="Summary-{{ block.id }}-{{ section.id }}">
+              <div class="collapsible__content-inner footer-block__details-content">
+                <ul class="pl-0 list-unstyled flex flex-col footer-menu__list" style="{{ footer_menu_list_style | strip }}">
+                  {%- for link in block.settings.menu.links -%}
+                    <li class="footer-menu__item">
+                      <a
+                        href="{{ link.url }}"
+                        class="footer-menu__link no-underline{% if link.active %} list-menu__item--active{% endif %}"
+                        style="
+                          {% if block.settings.link_color != blank %}color: {{ block.settings.link_color }};{% endif %}
+                          font-size: {{ block.settings.link_font_size }}px;
+                          font-weight: {{ block.settings.link_font_weight }};
+                          line-height: {{ block.settings.link_line_height }};
+                          letter-spacing: {{ block.settings.link_letter_spacing }}px;
+                          text-transform: {{ block.settings.link_text_transform }};
+                        "
+                        {% if block.settings.link_hover_color != blank %}
+                          onmouseover="this.style.color='{{ block.settings.link_hover_color }}'"
+                          onmouseout="this.style.color='{{ block.settings.link_color }}'"
+                        {% endif %}
+                      >
+                        {{ link.title }}
+                      </a>
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            </div>
+          </details>
+        </collapsible-details>
+      {%- endif -%}
+    {%- endif -%}
+  </div>
+
+    {%- when 'image_text_widget' -%}
+  <div class="footer-block footer-block--image-text-widget {{ animate_slide_in }} {% if block.settings.open_details %} footer-block--mobile{% endif %}" {{ block.shopify_attributes }} {% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order: {{ forloop.index }};"{% endif %}>
+    {%- capture image_text_widget_content -%}
+      <div
+        class="chs-image-text-widget image-position-{{ block.settings.image_position }} text-align-{{ block.settings.text_alignment }}{% if block.settings.stack_on_mobile %} stack-mobile{% endif %}"
+        {% if block.settings.heading_font_family != blank %} style="--chs-heading-font: {{ block.settings.heading_font_family }};"{% endif %}
+      >
+        <div class="chs-image-text-widget__inner">
+          {%- if block.settings.main_image != blank -%}
+            {%- assign widget_image_2x = block.settings.image_width | times: 2 | at_most: 5760 -%}
+            <div class="chs-image-text-widget__media">
+              <div class="chs-image-text-widget__image-wrap" style="max-width:min(100%, {{ block.settings.image_width }}px);">
+                <img
+                  srcset="{{ block.settings.main_image | image_url: width: block.settings.image_width }}, {{ block.settings.main_image | image_url: width: widget_image_2x }} 2x"
+                  src="{{ block.settings.main_image | image_url: width: 900 }}"
+                  alt="{{ block.settings.main_image.alt | escape }}"
+                  loading="lazy"
+                  width="{{ block.settings.main_image.width }}"
+                  height="{{ block.settings.main_image.height }}"
+                  class="chs-image-text-widget__image"
+                >
+              </div>
+            </div>
+          {%- endif -%}
+
+          <div class="chs-image-text-widget__content{% if block.settings.text_font_family != blank %} has-custom-text-font{% endif %}" {% if block.settings.text_font_family != blank %} style="--chs-text-font: {{ block.settings.text_font_family }};"{% endif %}>
+            {%- if block.settings.show_inner_heading and block.settings.heading != blank -%}
+              <div class="chs-image-text-widget__title {{ section.settings.heading_size }}">
+                {{ block.settings.heading }}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.text != blank -%}
+              <div class="chs-image-text-widget__text rte">
+                {{ block.settings.text }}
+              </div>
+            {%- endif -%}
+
+            {%- if block.settings.bottom_icon != blank or block.settings.bottom_label != blank -%}
+              <div class="chs-image-text-widget__bottom">
+                {%- if block.settings.bottom_icon != blank -%}
+                  <img
+                    src="{{ block.settings.bottom_icon | image_url: width: 80 }}"
+                    alt="{{ block.settings.bottom_icon.alt | escape }}"
+                    loading="lazy"
+                    width="{{ block.settings.bottom_icon.width }}"
+                    height="{{ block.settings.bottom_icon.height }}"
+                    class="chs-image-text-widget__bottom-icon"
+                  >
+                {%- endif -%}
+
+                {%- if block.settings.bottom_label != blank -%}
+                  <span class="chs-image-text-widget__bottom-label">
+                    {{ block.settings.bottom_label }}
+                  </span>
+                {%- endif -%}
+              </div>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endcapture -%}
+
+    {%- if block.settings.open_details -%}
+      {%- if block.settings.mobile_heading != blank -%}
+        <div class="footer-block__heading {{ section.settings.heading_size }}">
+          {{- block.settings.mobile_heading -}}
+        </div>
+      {%- endif -%}
+      <div class="footer-block__details-content">
+        {{ image_text_widget_content }}
+      </div>
+    {%- else -%}
+      <collapsible-details>
+        <details data-responsive="true">
+          <summary id="Summary-{{ block.id }}-{{ section.id }}">
+            <div class="summary__title">
+              {%- if block.settings.mobile_heading != blank -%}
+                <div class="footer-block__heading {{ section.settings.heading_size }}">
+                  {{- block.settings.mobile_heading -}}
+                </div>
+              {%- endif -%}
+            </div>
+            {% render 'icon-caret' %}
+          </summary>
+          <div class="collapsible__content" role="region" aria-labelledby="Summary-{{ block.id }}-{{ section.id }}">
+            <div class="collapsible__content-inner footer-block__details-content">
+              {{ image_text_widget_content }}
+            </div>
+          </div>
+        </details>
+      </collapsible-details>
+    {%- endif -%}
+  </div>
+
+    {%- when 'newsletter' -%}
+      <div class="footer-block footer-block--newsletter {{ animate_slide_in }} {% if block.settings.order_first %} order-first lg:order-none {% endif %}" {{ block.shopify_attributes }} {% if settings.animations_reveal_on_scroll %} data-cascade style="--animation-order: {{ forloop.index }};"{% endif %}>
+        {%- if block.settings.heading != blank -%}
+          <div class="footer-block__heading {{ section.settings.heading_size }}">{{- block.settings.heading -}}</div>
+        {%- endif -%}
+        <div class="footer-block__details-content footer-block-newsletter flex flex-col gap-y-6 break-words">
+          <div class="rte">
+            {{ block.settings.content }}
+          </div>
+          {%- form 'customer', id: 'ContactFooter', class: 'footer__newsletter newsletter-form' -%}
+            <input type="hidden" name="contact[tags]" value="newsletter">
+            <div class="newsletter-form__field-wrapper">
+              <div class="field" {% unless border_color_newsletter == blank or border_color_newsletter == 'rgba(0,0,0,0)' %} style="--color-input-border:{{ section.settings.border_color_newsletter.rgb }};"{% endunless %}>
+                <input
+                  id="NewsletterForm--{{ section.id }}"
+                  type="email"
+                  name="contact[email]"
+                  class="field__input"
+                  value="{{ form.email }}"
+                  aria-required="true"
+                  autocorrect="off"
+                  autocapitalize="off"
+                  autocomplete="email"
+                  {% if form.errors %}
+                    autofocus
+                    aria-invalid="true"
+                    aria-describedby="ContactFooter-error"
+                  {% elsif form.posted_successfully? %}
+                    aria-describedby="ContactFooter-success"
+                  {% endif %}
+                  placeholder="{{ 'newsletter.label' | t }}"
+                  required
+                >
+                <label class="field__label hidden sr-only" for="NewsletterForm--{{ section.id }}">
+                  {{ 'newsletter.label' | t }}
+                </label>
+                <button
+                  type="submit"
+                  class="newsletter-form__button field__button"
+                  name="commit"
+                  id="Subscribe"
+                  aria-label="{{ 'newsletter.button_label' | t }}"
+                >
+                  {% render 'icon-arrow' %}
+                </button>
+              </div>
+              {%- if form.errors -%}
+                <small class="newsletter-form__message form__message" id="ContactFooter-error">
+                  {%- render 'icon-error' -%}
+                  {{- form.errors.translated_fields.email | capitalize }}
+                  {{ form.errors.messages.email -}}
+                </small>
+              {%- endif -%}
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p
+                class="newsletter-form__message newsletter-form__message--success form__message"
+                id="ContactFooter-success"
+                tabindex="-1"
+                autofocus
+              >
+                {% render 'icon-success' -%}
+                {{- 'newsletter.success' | t }}
+              </p>
+            {%- endif -%}
+          {%- endform -%}
+          <small class="rte color-text-80">{{ block.settings.term_policy }}</small>
+          {%- if shop.features.follow_on_shop? and section.settings.enable_follow_on_shop -%}
+            <div class="footer__follow-on-shop">
+              {% comment %} TODO: enable theme-check once `login_button` is accepted as valid filter {% endcomment %}
+              {% # theme-check-disable %}
+              {{ shop | login_button: action: 'follow' }}
+              {% # theme-check-enable %}
+            </div>
+          {%- endif -%}
+
+          {%- if block.settings.show_social and has_social_icons -%}
+            {%- render 'social-icons', class: 'footer__list-social -ml-3' -%}
+          {%- endif -%}
+        </div>
+      </div>
+  {%- endcase -%}
+{%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+
+  <div class="footer__content-bottom lg:mt-20 {% if section.settings.show_bottom_border_mobile %} mt-12 {% endif %} {{ animate_slide_in }} ">
+    <div class="{{ section.settings.section_width }}">
+      <div class="footer__content-bottom-wrapper md:flex-row flex-col flex gap-x-8 gap-y-6 md:items-center pt-10 {% if section.settings.show_bottom_border %} md:border-t {% endif %} {% if section.settings.show_bottom_border_mobile %} border-t {% endif %}">
+        <div class="flex-1 flex flex-col gap-y-6 order-last lg:-order-none">
+          <div class="footer__column footer__localization flex">
+            {%- if section.settings.enable_country_selector and localization.available_countries.size > 1 -%}
+              <localization-form>
+                {%- form 'localization', id: 'FooterCountryForm', class: 'localization-form' -%}
+                  <div>
+                    <div class="caption-large text-body sr-only" id="FooterCountryLabel">{{ 'localization.country_label' | t }}</div>
+                    {%- render 'country-localization', localPosition: 'FooterCountry', enable_country_name : section.settings.enable_country_name, enable_country_flag : section.settings.enable_country_flag -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            {%- endif -%}
+
+            {%- if section.settings.enable_language_selector and localization.available_languages.size > 1 -%}
+              <localization-form>
+                {%- form 'localization', id: 'FooterLanguageForm', class: 'localization-form' -%}
+                  <div>
+                    <div class="caption-large text-body sr-only" id="FooterLanguageLabel">
+                      {{ 'localization.language_label' | t }}
+                    </div>
+                    {%- render 'language-localization', localPosition: 'FooterLanguage' -%}
+                  </div>
+                {%- endform -%}
+              </localization-form>
+            {%- endif -%}
+          </div>
+          <div class="footer__copyright">
+            <p class="copyright__content text-size-small">
+              &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }}
+            </p>
+          </div>
+        </div>
+        <div class="footer__column footer__column--info">
+          {%- if section.settings.payment_enable -%}
+            <div class="footer__payment ">
+              <span class="visually-hidden">{{ 'sections.footer.payment' | t }}</span>
+              <ul class="list list-payment" role="list">
+                {%- for type in shop.enabled_payment_types -%}
+                  <li class="list-payment__item">
+                    {{ type | payment_type_svg_tag: class: 'icon icon--full-color' }}
+                  </li>
+                {%- endfor -%}
+              </ul>
+            </div>
+          {%- endif -%}
+          {%- if section.settings.show_policy -%}
+            <ul class="policies list-unstyled flex gap-x-10 gap-y-2 lg:mt-6 mt-2 lg:justify-end flex-wrap">
+              {%- for policy in shop.policies -%}
+                {%- if policy != blank -%}
+                  <li>
+                    <small class="copyright__content"
+                      ><a href="{{ policy.url }}">{{ policy.title | escape }}</a></small
+                    >
+                  </li>
+                {%- endif -%}
+              {%- endfor -%}
+            </ul>
+          {%- endif -%}
+        </div>
+        
+      </div>
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "max_blocks": 6,
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+  "type": "link_list",
+  "name": "Menu",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "default": "Quick links",
+      "label": "Heading"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "default": "footer",
+      "label": "Menu",
+      "info": "Displays only top-level menu items."
+    },
+    {
+      "type": "header",
+      "content": "Heading style"
+    },
+    {
+      "type": "color",
+      "id": "heading_color",
+      "label": "Heading color"
+    },
+    {
+      "type": "range",
+      "id": "heading_font_size",
+      "label": "Heading font size",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "default": 18
+    },
+    {
+      "type": "select",
+      "id": "heading_font_weight",
+      "label": "Heading font weight",
+      "options": [
+        { "value": "400", "label": "400" },
+        { "value": "500", "label": "500" },
+        { "value": "600", "label": "600" },
+        { "value": "700", "label": "700" },
+        { "value": "800", "label": "800" }
+      ],
+      "default": "700"
+    },
+    {
+      "type": "text",
+      "id": "heading_line_height",
+      "label": "Heading line height",
+      "default": "1.2"
+    },
+    {
+      "type": "range",
+      "id": "heading_letter_spacing",
+      "label": "Heading letter spacing",
+      "min": -2,
+      "max": 10,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "heading_text_transform",
+      "label": "Heading text transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "capitalize", "label": "Capitalize" },
+        { "value": "lowercase", "label": "Lowercase" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
+      "content": "Link style"
+    },
+    {
+      "type": "color",
+      "id": "link_color",
+      "label": "Link color"
+    },
+    {
+      "type": "color",
+      "id": "link_hover_color",
+      "label": "Link hover color"
+    },
+    {
+      "type": "range",
+      "id": "link_font_size",
+      "label": "Link font size",
+      "min": 10,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "select",
+      "id": "link_font_weight",
+      "label": "Link font weight",
+      "options": [
+        { "value": "300", "label": "300" },
+        { "value": "400", "label": "400" },
+        { "value": "500", "label": "500" },
+        { "value": "600", "label": "600" },
+        { "value": "700", "label": "700" }
+      ],
+      "default": "400"
+    },
+    {
+      "type": "text",
+      "id": "link_line_height",
+      "label": "Link line height",
+      "default": "1.5"
+    },
+    {
+      "type": "range",
+      "id": "link_letter_spacing",
+      "label": "Link letter spacing",
+      "min": -2,
+      "max": 8,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "select",
+      "id": "link_text_transform",
+      "label": "Link text transform",
+      "options": [
+        { "value": "none", "label": "None" },
+        { "value": "uppercase", "label": "Uppercase" },
+        { "value": "capitalize", "label": "Capitalize" },
+        { "value": "lowercase", "label": "Lowercase" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "range",
+      "id": "link_spacing",
+      "label": "Spacing between links",
+      "min": 0,
+      "max": 30,
+      "step": 1,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "header",
+      "content": "Mobile Settings"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_details",
+      "default": false,
+      "label": "Open details"
+    }
+  ]
+},
+    {
+      "type": "text",
+      "name": "Text and image",
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Heading",
+          "label": "Heading"
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 50,
+          "max": 550,
+          "step": 5,
+          "unit": "px",
+          "label": "Image width",
+          "default": 100
+        },
+        {
+          "type": "richtext",
+          "id": "subtext",
+          "default": "<p>Share contact information, store details, and brand content with your customers.</p>",
+          "label": "Content"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "default": false,
+          "label": "Show social media icons"
+        },
+        {
+          "type": "header",
+          "content": "Mobile Settings"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_details",
+          "default": false,
+          "label": "Open details"
+        }
+      ]
+    },
+    {
+      "type": "image_text_widget",
+      "name": "Image text widget",
+      "settings": [
+        {
+          "type": "text",
+          "id": "mobile_heading",
+          "default": "Image text widget",
+          "label": "Accordion / block heading"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_inner_heading",
+          "default": false,
+          "label": "Show inner heading"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Custom Hockey Sticks",
+          "label": "Inner heading"
+        },
+        {
+          "type": "image_picker",
+          "id": "main_image",
+          "label": "Main image"
+        },
+        {
+          "type": "range",
+          "id": "image_width",
+          "min": 60,
+          "max": 500,
+          "step": 10,
+          "unit": "px",
+          "label": "Image width",
+          "default": 220
+        },
+        {
+          "type": "select",
+          "id": "image_position",
+          "label": "Image position",
+          "default": "top",
+          "options": [
+            { "value": "top", "label": "Top" },
+            { "value": "left", "label": "Left" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "default": "<p>Custom Hockey Sticks offers pro level quality, customizable one-piece carbon fiber hockey sticks available for any level player.</p>",
+          "label": "Text"
+        },
+        {
+          "type": "text",
+          "id": "heading_font_family",
+          "label": "Heading font-family",
+          "info": "Example: var(--font-heading-family), Oswald, Arial, sans-serif"
+        },
+        {
+          "type": "text",
+          "id": "text_font_family",
+          "label": "Text font-family",
+          "info": "Example: var(--font-body-family), Inter, Arial, sans-serif"
+        },
+        {
+          "type": "image_picker",
+          "id": "bottom_icon",
+          "label": "Bottom icon"
+        },
+        {
+          "type": "text",
+          "id": "bottom_label",
+          "default": "CHS IS PROUDLY CANADIAN",
+          "label": "Bottom label"
+        },
+        {
+          "type": "select",
+          "id": "text_alignment",
+          "label": "Text alignment",
+          "default": "left",
+          "options": [
+            { "value": "left", "label": "Left" },
+            { "value": "center", "label": "Center" },
+            { "value": "right", "label": "Right" }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "id": "stack_on_mobile",
+          "default": true,
+          "label": "Stack on mobile"
+        },
+        {
+          "type": "header",
+          "content": "Mobile Settings"
+        },
+        {
+          "type": "checkbox",
+          "id": "open_details",
+          "default": false,
+          "label": "Open details"
+        }
+      ]
+    },
+    {
+      "type": "newsletter",
+      "name": "Newsletter",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "heading",
+          "default": "Subscribe to our emails",
+          "label": "Heading"
+        },
+        {
+          "type": "richtext",
+          "id": "content",
+          "default": "<p>Be the first to know about new collections and exclusive offers.</p>",
+          "label": "Content"
+        },
+        {
+          "type": "richtext",
+          "id": "term_policy",
+          "default": "<p>By subscribing you agree to the Terms of Use & Privacy Policy.</p>",
+          "label": "Term & Policy text"
+        },
+        {
+          "type": "checkbox",
+          "id": "show_social",
+          "default": true,
+          "label": "Show social media icons"
+        },
+        {
+          "type": "header",
+          "content": "Mobile Settings"
+        },
+        {
+          "type": "checkbox",
+          "id": "order_first",
+          "label": "Order first",
+          "default": true
+        }
+      ]
+    }
+  ],
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "container",
+          "label": "Container"
+        },
+        {
+          "value": "container-fluid",
+          "label": "Stretched"
+        }
+      ],
+      "default": "container"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "Heading size",
+      "options": [
+        {
+          "value": "h1",
+          "label": "Heading 1"
+        },
+        {
+          "value": "h2",
+          "label": "Heading 2"
+        },
+        {
+          "value": "h3",
+          "label": "Heading 3"
+        },
+        {
+          "value": "h4",
+          "label": "Heading 4"
+        },
+        {
+          "value": "h5",
+          "label": "Heading 5"
+        },
+        {
+          "value": "h6",
+          "label": "Heading 6"
+        },
+        {
+          "value": "body-1",
+          "label": "Body 1"
+        },
+        {
+          "value": "body-2",
+          "label": "Body 2"
+        },
+        {
+          "value": "sub-heading",
+          "label": "Caption"
+        }
+      ],
+      "default": "h6"
+    },
+    {
+      "type": "header",
+      "content": "Follow on Shop",
+      "info": "To allow customers to follow your store on the Shop app from your storefront, Shop Pay must be enabled. [Learn more](https://help.shopify.com/manual/online-store/themes/customizing-themes/follow-on-shop)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_follow_on_shop",
+      "default": true,
+      "label": "Enable Follow on Shop"
+    },
+    {
+      "type": "header",
+      "content": "Country/region selector",
+      "info": "To add a country/region, go to your [market settings.](/admin/settings/markets)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_selector",
+      "default": true,
+      "label": "Enable country/region selector"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_flag",
+      "default": true,
+      "label": "Show country flag"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_country_name",
+      "default": false,
+      "label": "Show country name"
+    },
+    {
+      "type": "header",
+      "content": "Language selector",
+      "info": "To add a language, go to your [language settings.](/admin/settings/languages)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_language_selector",
+      "default": true,
+      "label": "Enable language selector"
+    },
+    {
+      "type": "header",
+      "content": "Payment methods"
+    },
+    {
+      "type": "checkbox",
+      "id": "payment_enable",
+      "default": true,
+      "label": "Show payment icons"
+    },
+    {
+      "type": "header",
+      "content": "Policy links",
+      "info": "To add store policies, go to your [policy settings](/admin/settings/legal)."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policy",
+      "default": true,
+      "label": "Show policy links"
+    },
+    {
+      "type": "header",
+      "content": "Colors"
+    },
+    {
+      "type": "color",
+      "id": "border_color_newsletter",
+      "label": "Border color newsletter"
+    },
+    {
+      "type": "header",
+      "content": "Section divider"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_divider",
+      "default": true,
+      "label": "Show top border"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bottom_border",
+      "default": true,
+      "label": "Show bottom border"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_bottom_border_mobile",
+      "default": true,
+      "label": "Show bottom border (mobile)"
+    },
+    {
+      "type": "header",
+      "content": "Section spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Top padding",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Bottom padding",
+      "default": 36
+    }
+  ]
+}
+{% endschema %}

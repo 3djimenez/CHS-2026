@@ -1,0 +1,368 @@
+{% doc %}
+  @prompt
+    I want to have a block where I have 2 columns. left column photo, right custom liquid or HTML that supports my form div shortcode. I also want to include a header and text area above the HTML where I can centre align text. Can I also set the background color of the right hand column only?, Can you add margin and padding settings around the entire block?
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-two-column-{{ ai_gen_id }} {
+    display: block;
+    width: {{ block.settings.desktop_width_percent }}%;
+    max-width: 100%;
+    margin-top: {{ block.settings.margin_top }}px;
+    margin-bottom: {{ block.settings.margin_bottom }}px;
+    padding: {{ block.settings.padding }}px;
+  }
+
+  .ai-two-column-container-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    width: 100%;
+  }
+
+  .ai-two-column-left-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+
+  .ai-two-column-image-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-two-column-image-placeholder-{{ ai_gen_id }} {
+    width: 100%;
+    height: 100%;
+    min-height: 400px;
+    background-color: #f4f4f4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .ai-two-column-image-placeholder-{{ ai_gen_id }} svg {
+    width: 100%;
+    height: 100%;
+    max-width: 300px;
+    max-height: 300px;
+  }
+
+  .ai-two-column-empty-state-{{ ai_gen_id }} {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #666;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .ai-two-column-right-{{ ai_gen_id }} {
+    background-color: {{ block.settings.right_column_bg_color }};
+    padding: {{ block.settings.right_column_padding }}px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .ai-two-column-content-{{ ai_gen_id }} {
+    max-width: 100%;
+  }
+
+  .ai-two-column-header-{{ ai_gen_id }} {
+    margin: 0 0 {{ block.settings.header_spacing }}px;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.header_size }}px;
+    {% if block.settings.text_align == 'center' %}
+      text-align: center;
+    {% elsif block.settings.text_align == 'right' %}
+      text-align: right;
+    {% else %}
+      text-align: left;
+    {% endif %}
+  }
+
+  .ai-two-column-text-{{ ai_gen_id }} {
+    margin: 0 0 {{ block.settings.text_spacing }}px;
+    color: {{ block.settings.text_color }};
+    font-size: {{ block.settings.text_size }}px;
+    line-height: 1.6;
+    {% if block.settings.text_align == 'center' %}
+      text-align: center;
+    {% elsif block.settings.text_align == 'right' %}
+      text-align: right;
+    {% else %}
+      text-align: left;
+    {% endif %}
+  }
+
+  .ai-two-column-html-{{ ai_gen_id }} {
+    color: {{ block.settings.text_color }};
+    {% if block.settings.text_align == 'center' %}
+      text-align: center;
+    {% elsif block.settings.text_align == 'right' %}
+      text-align: right;
+    {% else %}
+      text-align: left;
+    {% endif %}
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-two-column-container-{{ ai_gen_id }} {
+      grid-template-columns: 1fr;
+    }
+
+    .ai-two-column-image-placeholder-{{ ai_gen_id }} {
+      min-height: 300px;
+    }
+
+    .ai-two-column-right-{{ ai_gen_id }} {
+      padding: {{ block.settings.right_column_padding | times: 0.7 }}px;
+    }
+
+    .ai-two-column-{{ ai_gen_id }} {
+      margin-top: {{ block.settings.margin_top | times: 0.7 }}px;
+      margin-bottom: {{ block.settings.margin_bottom | times: 0.7 }}px;
+      padding: {{ block.settings.padding | times: 0.7 }}px;
+    }
+  }
+{% endstyle %}
+
+<two-column-block-{{ ai_gen_id }} class="ai-two-column-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-two-column-container-{{ ai_gen_id }}">
+    <div class="ai-two-column-left-{{ ai_gen_id }}">
+      {% if block.settings.left_image %}
+        <img
+          src="{{ block.settings.left_image | image_url: width: 1200 }}"
+          alt="{{ block.settings.left_image.alt | escape }}"
+          loading="lazy"
+          width="{{ block.settings.left_image.width }}"
+          height="{{ block.settings.left_image.height }}"
+          class="ai-two-column-image-{{ ai_gen_id }}"
+        >
+      {% else %}
+        <div class="ai-two-column-image-placeholder-{{ ai_gen_id }}">
+          {{ 'image' | placeholder_svg_tag }}
+          <div class="ai-two-column-empty-state-{{ ai_gen_id }}">
+            Add an image for the left column
+          </div>
+        </div>
+      {% endif %}
+    </div>
+
+    <div class="ai-two-column-right-{{ ai_gen_id }}">
+      <div class="ai-two-column-content-{{ ai_gen_id }}">
+        {% if block.settings.header != blank %}
+          <h2 class="ai-two-column-header-{{ ai_gen_id }}">{{ block.settings.header }}</h2>
+        {% endif %}
+
+        {% if block.settings.text != blank %}
+          <div class="ai-two-column-text-{{ ai_gen_id }}">{{ block.settings.text }}</div>
+        {% endif %}
+
+        {% if block.settings.custom_html != blank %}
+          <div class="ai-two-column-html-{{ ai_gen_id }}">
+            {{ block.settings.custom_html }}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</two-column-block-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class TwoColumnBlock{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+      }
+    }
+
+    customElements.define('two-column-block-{{ ai_gen_id }}', TwoColumnBlock{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Two column image content",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Left column"
+    },
+    {
+      "type": "image_picker",
+      "id": "left_image",
+      "label": "Image"
+    },
+    {
+      "type": "header",
+      "content": "Right column content"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "header",
+      "label": "Header"
+    },
+    {
+      "type": "range",
+      "id": "header_size",
+      "label": "Header size",
+      "min": 16,
+      "max": 48,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "header_spacing",
+      "label": "Header spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "Text"
+    },
+    {
+      "type": "range",
+      "id": "text_size",
+      "label": "Text size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "range",
+      "id": "text_spacing",
+      "label": "Text spacing",
+      "min": 0,
+      "max": 40,
+      "step": 4,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "select",
+      "id": "text_align",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "liquid",
+      "id": "custom_html",
+      "label": "Custom HTML / Liquid"
+    },
+    {
+      "type": "header",
+      "content": "Right column style"
+    },
+    {
+      "type": "color",
+      "id": "right_column_bg_color",
+      "label": "Background color",
+      "default": "#f5f5f5"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#161616"
+    },
+    {
+      "type": "range",
+      "id": "right_column_padding",
+      "label": "Padding",
+      "min": 20,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "header",
+      "content": "Block spacing"
+    },
+    {
+      "type": "range",
+      "id": "margin_top",
+      "label": "Margin top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "margin_bottom",
+      "label": "Margin bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding",
+      "label": "Padding",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "desktop_width_percent",
+      "label": "Desktop width",
+      "min": 50,
+      "max": 100,
+      "step": 5,
+      "unit": "%",
+      "default": 100
+    }
+  ],
+  "presets": [
+    {
+      "name": "Two column image content"
+    }
+  ]
+}
+{% endschema %}

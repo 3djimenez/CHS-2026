@@ -1,0 +1,565 @@
+{% comment %}
+  Renders product variant-picker
+
+  Accepts:
+  - product: {Object} product object.
+  - block: {Object} passing the block information.
+  - product_form_id: {String} Id of the product form to which the variant picker is associated.
+  - update_url: {Boolean} whether or not to update url when changing variants. If false, the url isn't updated. Default: true (optional).
+
+  Usage:
+  {% render 'product-variant-picker', product: product, block: block, product_form_id: product_form_id %}
+{% endcomment %}
+
+{%- unless product.has_only_default_variant -%}
+  {%- assign hide_sold_out_variants = block.settings.hide_sold_out_variants -%}
+
+  {%- capture variant_picker_styles -%}
+  --vp-label-size: {{ block.settings.label_font_size | default: 14 }}px;
+  --vp-label-weight: {{ block.settings.label_font_weight | default: '500' }};
+  --vp-label-spacing: {{ block.settings.label_letter_spacing | default: 0 }}px;
+  --vp-label-transform: {{ block.settings.label_text_transform | default: 'none' }};
+  --vp-label-color: {{ block.settings.label_color | default: '#111111' }};
+  --vp-label-value-color: {{ block.settings.label_value_color | default: '#111111' }};
+
+  --vp-option-size: {{ block.settings.option_font_size | default: 14 }}px;
+  --vp-option-weight: {{ block.settings.option_font_weight | default: '500' }};
+  --vp-option-spacing: {{ block.settings.option_letter_spacing | default: 0 }}px;
+  --vp-option-transform: {{ block.settings.option_text_transform | default: 'uppercase' }};
+  --vp-option-line-height: {{ block.settings.option_line_height | default: 19 }}px;
+  --vp-option-padding-y: {{ block.settings.option_padding_y | default: 10 }}px;
+  --vp-option-padding-x: {{ block.settings.option_padding_x | default: 16 }}px;
+  --vp-option-gap-x: {{ block.settings.option_gap_x | default: 8 }}px;
+  --vp-option-gap-y: {{ block.settings.option_gap_y | default: 8 }}px;
+  --vp-option-border-width: {{ block.settings.option_border_width | default: 1 }}px;
+  --vp-option-radius: {{ block.settings.option_border_radius | default: 6 }}px;
+
+  --vp-option-text: {{ block.settings.option_text_color | default: '#111111' }};
+  --vp-option-bg: {{ block.settings.option_bg_color | default: '#ffffff' }};
+  --vp-option-border: {{ block.settings.option_border_color | default: '#d1d5db' }};
+
+  --vp-option-hover-text: {{ block.settings.option_hover_text_color | default: '#111111' }};
+  --vp-option-hover-bg: {{ block.settings.option_hover_bg_color | default: '#f9fafb' }};
+  --vp-option-hover-border: {{ block.settings.option_hover_border_color | default: '#111111' }};
+
+  --vp-option-selected-text: {{ block.settings.option_selected_text_color | default: '#ffffff' }};
+  --vp-option-selected-bg: {{ block.settings.option_selected_bg_color | default: '#111111' }};
+  --vp-option-selected-border: {{ block.settings.option_selected_border_color | default: '#111111' }};
+
+  --vp-option-disabled-text: {{ block.settings.option_disabled_text_color | default: '#9ca3af' }};
+  --vp-option-disabled-bg: {{ block.settings.option_disabled_bg_color | default: '#f3f4f6' }};
+  --vp-option-disabled-border: {{ block.settings.option_disabled_border_color | default: '#e5e7eb' }};
+
+  --vp-swatch-size: {{ block.settings.swatch_size | default: 36 }}px;
+  --vp-swatch-border-width: {{ block.settings.swatch_border_width | default: 1 }}px;
+  --vp-swatch-radius: {{ block.settings.swatch_radius | default: 999 }}px;
+  --vp-swatch-border: {{ block.settings.swatch_border_color | default: '#d1d5db' }};
+  --vp-swatch-selected-border: {{ block.settings.swatch_selected_border_color | default: '#111111' }};
+
+  --vp-dropdown-size: {{ block.settings.dropdown_font_size | default: 14 }}px;
+  --vp-dropdown-weight: {{ block.settings.dropdown_font_weight | default: '500' }};
+  --vp-dropdown-border-width: {{ block.settings.dropdown_border_width | default: 1 }}px;
+  --vp-dropdown-radius: {{ block.settings.dropdown_border_radius | default: 6 }}px;
+  --vp-dropdown-text: {{ block.settings.dropdown_text_color | default: '#111111' }};
+  --vp-dropdown-bg: {{ block.settings.dropdown_bg_color | default: '#ffffff' }};
+  --vp-dropdown-border: {{ block.settings.dropdown_border_color | default: '#d1d5db' }};
+
+  --vp-flex-text-align: {{ block.settings.flex_text_align | default: 'center' }};
+  --vp-flex-justify: {% case block.settings.flex_text_align %}{% when 'left' %}flex-start{% when 'right' %}flex-end{% else %}center{% endcase %};
+
+  --vp-flex-box-min-width: {{ block.settings.flex_box_min_width | default: 136 }}px;
+  --vp-flex-box-min-height: {{ block.settings.flex_box_min_height | default: 92 }}px;
+
+  --vp-flex-value-size: {{ block.settings.flex_value_font_size | default: block.settings.option_font_size | default: 14 }}px;
+  --vp-flex-value-weight: {{ block.settings.flex_value_font_weight | default: block.settings.option_font_weight | default: '500' }};
+  --vp-flex-value-spacing: {{ block.settings.flex_value_letter_spacing | default: block.settings.option_letter_spacing | default: 0 }}px;
+  --vp-flex-value-transform: {{ block.settings.flex_value_text_transform | default: block.settings.option_text_transform | default: 'uppercase' }};
+  --vp-flex-value-line-height: {{ block.settings.flex_value_line_height | default: 1.1 }};
+  --vp-flex-value-color: {{ block.settings.flex_value_color | default: block.settings.option_text_color | default: '#111111' }};
+  --vp-flex-value-hover-color: {{ block.settings.flex_value_hover_color | default: block.settings.option_hover_text_color | default: '#111111' }};
+  --vp-flex-value-selected-color: {{ block.settings.flex_value_selected_color | default: block.settings.option_selected_text_color | default: '#ffffff' }};
+
+  --vp-flex-meta-size: {{ block.settings.flex_meta_font_size | default: 12 }}px;
+  --vp-flex-meta-weight: {{ block.settings.flex_meta_font_weight | default: '500' }};
+  --vp-flex-meta-spacing: {{ block.settings.flex_meta_letter_spacing | default: 0 }}px;
+  --vp-flex-meta-transform: {{ block.settings.flex_meta_text_transform | default: 'none' }};
+  --vp-flex-meta-line-height: {{ block.settings.flex_meta_line_height | default: 1.2 }};
+  --vp-flex-meta-color: {{ block.settings.flex_meta_color | default: '#666666' }};
+  --vp-flex-meta-hover-color: {{ block.settings.flex_meta_hover_color | default: '#ffffff' }};
+  --vp-flex-meta-selected-color: {{ block.settings.flex_meta_selected_color | default: block.settings.option_selected_text_color | default: '#ffffff' }};
+
+  --vp-flex-card-gap: {{ block.settings.flex_card_gap | default: 6 }}px;
+  --vp-flex-meta-offset-top: {{ block.settings.flex_meta_offset_top | default: 0 }}px;
+
+  --vp-flex-box-min-width-mobile: {{ block.settings.flex_box_min_width_mobile | default: 136 }}px;
+  --vp-flex-box-min-height-mobile: {{ block.settings.flex_box_min_height_mobile | default: 92 }}px;
+
+  --vp-flex-value-size-mobile: {{ block.settings.flex_value_font_size_mobile | default: block.settings.flex_value_font_size | default: block.settings.option_font_size | default: 14 }}px;
+  --vp-flex-value-weight-mobile: {{ block.settings.flex_value_font_weight_mobile | default: block.settings.flex_value_font_weight | default: block.settings.option_font_weight | default: '500' }};
+  --vp-flex-value-spacing-mobile: {{ block.settings.flex_value_letter_spacing_mobile | default: block.settings.flex_value_letter_spacing | default: block.settings.option_letter_spacing | default: 0 }}px;
+  --vp-flex-value-transform-mobile: {{ block.settings.flex_value_text_transform_mobile | default: block.settings.flex_value_text_transform | default: block.settings.option_text_transform | default: 'uppercase' }};
+  --vp-flex-value-line-height-mobile: {{ block.settings.flex_value_line_height_mobile | default: block.settings.flex_value_line_height | default: 1.1 }};
+  --vp-flex-value-color-mobile: {{ block.settings.flex_value_color_mobile | default: block.settings.flex_value_color | default: block.settings.option_text_color | default: '#111111' }};
+  --vp-flex-value-hover-color-mobile: {{ block.settings.flex_value_hover_color_mobile | default: block.settings.flex_value_hover_color | default: block.settings.option_hover_text_color | default: '#111111' }};
+  --vp-flex-value-selected-color-mobile: {{ block.settings.flex_value_selected_color_mobile | default: block.settings.flex_value_selected_color | default: block.settings.option_selected_text_color | default: '#ffffff' }};
+
+  --vp-flex-meta-size-mobile: {{ block.settings.flex_meta_font_size_mobile | default: block.settings.flex_meta_font_size | default: 12 }}px;
+  --vp-flex-meta-weight-mobile: {{ block.settings.flex_meta_font_weight_mobile | default: block.settings.flex_meta_font_weight | default: '500' }};
+  --vp-flex-meta-spacing-mobile: {{ block.settings.flex_meta_letter_spacing_mobile | default: block.settings.flex_meta_letter_spacing | default: 0 }}px;
+  --vp-flex-meta-transform-mobile: {{ block.settings.flex_meta_text_transform_mobile | default: block.settings.flex_meta_text_transform | default: 'none' }};
+  --vp-flex-meta-line-height-mobile: {{ block.settings.flex_meta_line_height_mobile | default: block.settings.flex_meta_line_height | default: 1.2 }};
+  --vp-flex-meta-color-mobile: {{ block.settings.flex_meta_color_mobile | default: block.settings.flex_meta_color | default: '#666666' }};
+  --vp-flex-meta-hover-color-mobile: {{ block.settings.flex_meta_hover_color_mobile | default: block.settings.flex_meta_hover_color | default: '#ffffff' }};
+  --vp-flex-meta-selected-color-mobile: {{ block.settings.flex_meta_selected_color_mobile | default: block.settings.flex_meta_selected_color | default: block.settings.option_selected_text_color | default: '#ffffff' }};
+
+  --vp-flex-card-gap-mobile: {{ block.settings.flex_card_gap_mobile | default: block.settings.flex_card_gap | default: 6 }}px;
+  --vp-flex-meta-offset-top-mobile: {{ block.settings.flex_meta_offset_top_mobile | default: block.settings.flex_meta_offset_top | default: 0 }}px;
+  {%- endcapture -%}
+
+  <style>
+    #variant-selects-{{ section.id }} .form__label,
+    #variant-selects-{{ section.id }} .product-form__input .form__label {
+      color: var(--vp-label-color) !important;
+      font-size: var(--vp-label-size) !important;
+      font-weight: var(--vp-label-weight) !important;
+      letter-spacing: var(--vp-label-spacing) !important;
+      text-transform: var(--vp-label-transform) !important;
+      line-height: 1.3 !important;
+      display: block !important;
+      margin-bottom: 10px !important;
+    }
+
+    #variant-selects-{{ section.id }} .form__label-value,
+    #variant-selects-{{ section.id }} [data-selected-swatch-value] {
+      color: var(--vp-label-value-color) !important;
+      font-size: inherit !important;
+      font-weight: inherit !important;
+      letter-spacing: inherit !important;
+      text-transform: inherit !important;
+    }
+
+    #variant-selects-{{ section.id }} .variant-picker,
+    #variant-selects-{{ section.id }} .variant-picker--buttons,
+    #variant-selects-{{ section.id }} .variant-picker--colors {
+      gap: var(--vp-option-gap-y) var(--vp-option-gap-x) !important;
+    }
+
+    #variant-selects-{{ section.id }} .variant-picker--buttons label,
+    #variant-selects-{{ section.id }} .variant-picker--buttons .variant-picker__button,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="radio"] + label,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="checkbox"] + label {
+      color: var(--vp-option-text) !important;
+      background: var(--vp-option-bg) !important;
+      border: var(--vp-option-border-width) solid var(--vp-option-border) !important;
+      border-radius: var(--vp-option-radius) !important;
+      font-size: var(--vp-option-size) !important;
+      font-weight: var(--vp-option-weight) !important;
+      letter-spacing: var(--vp-option-spacing) !important;
+      text-transform: var(--vp-option-transform) !important;
+      line-height: var(--vp-option-line-height) !important;
+      padding: var(--vp-option-padding-y) var(--vp-option-padding-x) !important;
+      min-height: auto !important;
+      transition: all .25s ease !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      cursor: pointer !important;
+      text-align: center !important;
+      box-sizing: border-box !important;
+    }
+
+    #variant-selects-{{ section.id }} .variant-picker--buttons label:hover,
+    #variant-selects-{{ section.id }} .variant-picker--buttons .variant-picker__button:hover,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="radio"] + label:hover,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="checkbox"] + label:hover {
+      color: var(--vp-option-hover-text) !important;
+      background: var(--vp-option-hover-bg) !important;
+      border-color: var(--vp-option-hover-border) !important;
+    }
+
+    #variant-selects-{{ section.id }} .variant-picker--buttons input:checked + label,
+    #variant-selects-{{ section.id }} .variant-picker--buttons .selected,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="radio"]:checked + label,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="checkbox"]:checked + label {
+      color: var(--vp-option-selected-text) !important;
+      background: var(--vp-option-selected-bg) !important;
+      border-color: var(--vp-option-selected-border) !important;
+    }
+
+    #variant-selects-{{ section.id }} .variant-picker--buttons input:disabled + label,
+    #variant-selects-{{ section.id }} .variant-picker--buttons label.disabled,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="radio"]:disabled + label,
+    #variant-selects-{{ section.id }} .variant-picker--buttons input[type="checkbox"]:disabled + label {
+      color: var(--vp-option-disabled-text) !important;
+      background: var(--vp-option-disabled-bg) !important;
+      border-color: var(--vp-option-disabled-border) !important;
+      opacity: 1 !important;
+      cursor: not-allowed !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--dropdown .select__select,
+    #variant-selects-{{ section.id }} .select__select.variant-select,
+    #variant-selects-{{ section.id }} .select__select {
+      color: var(--vp-dropdown-text) !important;
+      background-color: var(--vp-dropdown-bg) !important;
+      border: var(--vp-dropdown-border-width) solid var(--vp-dropdown-border) !important;
+      border-radius: var(--vp-dropdown-radius) !important;
+      font-size: var(--vp-dropdown-size) !important;
+      font-weight: var(--vp-dropdown-weight) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--swatch .swatch,
+    #variant-selects-{{ section.id }} .product-form__input--color .swatch,
+    #variant-selects-{{ section.id }} .product-form__input--swatch .swatch-input__input + .swatch,
+    #variant-selects-{{ section.id }} .product-form__input--color .swatch-input__input + .swatch {
+      width: var(--vp-swatch-size) !important;
+      height: var(--vp-swatch-size) !important;
+      min-width: var(--vp-swatch-size) !important;
+      min-height: var(--vp-swatch-size) !important;
+      border: var(--vp-swatch-border-width) solid var(--vp-swatch-border) !important;
+      border-radius: var(--vp-swatch-radius) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--swatch .swatch-input__input:checked + .swatch,
+    #variant-selects-{{ section.id }} .product-form__input--color .swatch-input__input:checked + .swatch {
+      border-color: var(--vp-swatch-selected-border) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: flex-start !important;
+      align-items: stretch !important;
+      gap: var(--vp-option-gap-y) var(--vp-option-gap-x) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons input[type="radio"] + label {
+      display: inline-flex !important;
+      flex: 0 0 auto !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: var(--vp-flex-text-align) !important;
+      min-width: var(--vp-flex-box-min-width) !important;
+      min-height: var(--vp-flex-box-min-height) !important;
+      padding: var(--vp-option-padding-y) var(--vp-option-padding-x) !important;
+      line-height: normal !important;
+      text-transform: none !important;
+      align-self: stretch !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .flex-option-card {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: var(--vp-flex-justify) !important;
+      justify-content: center !important;
+      width: 100% !important;
+      text-align: var(--vp-flex-text-align) !important;
+      gap: var(--vp-flex-card-gap) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .flex-option-card__value {
+      display: block !important;
+      width: 100% !important;
+      font-size: var(--vp-flex-value-size) !important;
+      font-weight: var(--vp-flex-value-weight) !important;
+      letter-spacing: var(--vp-flex-value-spacing) !important;
+      text-transform: var(--vp-flex-value-transform) !important;
+      line-height: var(--vp-flex-value-line-height) !important;
+      color: var(--vp-flex-value-color) !important;
+      margin: 0 !important;
+      text-align: inherit !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .flex-option-card__length {
+      display: block !important;
+      width: 100% !important;
+      font-size: var(--vp-flex-meta-size) !important;
+      font-weight: var(--vp-flex-meta-weight) !important;
+      letter-spacing: var(--vp-flex-meta-spacing) !important;
+      text-transform: var(--vp-flex-meta-transform) !important;
+      line-height: var(--vp-flex-meta-line-height) !important;
+      color: var(--vp-flex-meta-color) !important;
+      margin: var(--vp-flex-meta-offset-top) 0 0 0 !important;
+      text-align: inherit !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons label:hover .flex-option-card__value {
+      color: var(--vp-flex-value-hover-color) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons label:hover .flex-option-card__length {
+      color: var(--vp-flex-meta-hover-color) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex input[type="radio"]:checked + label .flex-option-card__value {
+      color: var(--vp-flex-value-selected-color) !important;
+    }
+
+    #variant-selects-{{ section.id }} .product-form__input--flex input[type="radio"]:checked + label .flex-option-card__length {
+      color: var(--vp-flex-meta-selected-color) !important;
+    }
+
+    @media screen and (max-width: 749px) {
+      #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        justify-content: flex-start !important;
+        align-items: stretch !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons input[type="radio"] + label {
+        display: inline-flex !important;
+        flex: 0 0 auto !important;
+        min-width: var(--vp-flex-box-min-width-mobile) !important;
+        min-height: var(--vp-flex-box-min-height-mobile) !important;
+        margin: 0 !important;
+        align-self: stretch !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex .flex-option-card {
+        gap: var(--vp-flex-card-gap-mobile) !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex .flex-option-card__value {
+        font-size: var(--vp-flex-value-size-mobile) !important;
+        font-weight: var(--vp-flex-value-weight-mobile) !important;
+        letter-spacing: var(--vp-flex-value-spacing-mobile) !important;
+        text-transform: var(--vp-flex-value-transform-mobile) !important;
+        line-height: var(--vp-flex-value-line-height-mobile) !important;
+        color: var(--vp-flex-value-color-mobile) !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex .flex-option-card__length {
+        font-size: var(--vp-flex-meta-size-mobile) !important;
+        font-weight: var(--vp-flex-meta-weight-mobile) !important;
+        letter-spacing: var(--vp-flex-meta-spacing-mobile) !important;
+        text-transform: var(--vp-flex-meta-transform-mobile) !important;
+        line-height: var(--vp-flex-meta-line-height-mobile) !important;
+        color: var(--vp-flex-meta-color-mobile) !important;
+        margin-top: var(--vp-flex-meta-offset-top-mobile) !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons label:hover .flex-option-card__value {
+        color: var(--vp-flex-value-hover-color-mobile) !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex .variant-picker--buttons label:hover .flex-option-card__length {
+        color: var(--vp-flex-meta-hover-color-mobile) !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex input[type="radio"]:checked + label .flex-option-card__value {
+        color: var(--vp-flex-value-selected-color-mobile) !important;
+      }
+
+      #variant-selects-{{ section.id }} .product-form__input--flex input[type="radio"]:checked + label .flex-option-card__length {
+        color: var(--vp-flex-meta-selected-color-mobile) !important;
+      }
+    }
+  </style>
+
+  <variant-selects
+    class="variant-picker-scope{% if hide_sold_out_variants %} hide-sold-out-variants{% endif %}{% if block.settings.custom_class != blank %} {{ block.settings.custom_class }}{% endif %}"
+    id="variant-selects-{{ section.id }}"
+    data-section="{{ section.id }}"
+    data-url="{{ product.url }}"
+    style="{{ variant_picker_styles | strip | escape }}"
+    {% if update_url == false %}
+      data-update-url="false"
+    {% endif %}
+    {{ block.shopify_attributes }}
+  >
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign swatch_count = option.values | map: 'swatch' | compact | size
+        assign picker_type = block.settings.picker_type
+
+        if swatch_count > 0 and block.settings.swatch_shape != 'none'
+          if block.settings.picker_type == 'dropdown'
+            assign picker_type = 'swatch_dropdown'
+          else
+            assign picker_type = 'swatch'
+          endif
+        endif
+      -%}
+
+      {%- liquid
+        assign matching_option_names = settings.matching_option_names | split: ','
+        assign use_color = false
+        for option_color in matching_option_names
+          assign option_color_clean = option_color | strip | downcase
+          assign option_name_clean = option.name | strip | downcase
+          if option_color_clean == option_name_clean
+            assign use_color = true
+            break
+          endif
+        endfor
+      -%}
+
+      {%- liquid
+        assign option_size = block.settings.option_name | downcase | strip
+        assign option_name = option.name | downcase | strip
+        assign use_size = false
+        if option_name == option_size
+          assign use_size = true
+        endif
+      -%}
+
+      {%- capture sizeguide_label -%}
+        {%- if use_size -%}
+          <div class="flex flex-wrap justify-between items-center">
+            <div class="form__label flex-1">
+              {{ option.name }}: <span class="form__label-value">{{ option.selected_value }}</span>
+            </div>
+            <modal-opener
+              class="product-popup-modal__opener quick-add-hidden mb-2"
+              data-modal="#Sizeguide-{{ section.id }}-{{ block.id }}"
+              {{ block.shopify_attributes }}
+            >
+              <button
+                id="ProductPopup-{{ block.id }}"
+                class="product-popup-modal__button text-link text-sm link inline-flex gap-x-2 items-center"
+                type="button"
+                aria-haspopup="dialog"
+              >
+                {% render 'icon-size' %}
+                {{ 'products.product.size_chart' | t }}
+              </button>
+            </modal-opener>
+          </div>
+        {%- else -%}
+          <div class="form__label">
+            {{ option.name }}: <span class="form__label-value">{{ option.selected_value }}</span>
+          </div>
+        {%- endif -%}
+      {%- endcapture -%}
+
+      {%- if use_color -%}
+        {%- if block.settings.color_picker_type != 'dropdown' -%}
+          <fieldset class="js product-form__input product-form__input--color">
+            <div class="form__label">
+              {{ option.name }}: <span class="form__label-value">{{ option.selected_value }}</span>
+            </div>
+            <div class="variant-picker variant-picker--colors variant-picker__color flex flex-wrap {% if block.settings.style == 'solid' %}variant-picker__solid{% endif %}">
+              {% render 'product-variant-options-color',
+                product: product,
+                option: option,
+                block: block,
+                color_picker_type: block.settings.color_picker_type
+              %}
+            </div>
+          </fieldset>
+        {%- else -%}
+          <div class="product-form__input product-form__input--dropdown">
+            <div class="form__label">
+              {{ option.name }}: <span class="form__label-value">{{ option.selected_value }}</span>
+            </div>
+            <div class="select">
+              {%- if picker_type == 'swatch_dropdown' -%}
+                <span
+                  data-selected-dropdown-swatch="options[{{ option.name | escape }}]"
+                  class="dropdown-swatch"
+                >
+                  {% render 'swatch', swatch: option.selected_value.swatch, shape: block.settings.swatch_shape %}
+                </span>
+              {%- endif -%}
+              <select
+                id="Option-{{ section.id }}-{{ forloop.index0 }}"
+                class="select__select"
+                name="options[{{ option.name | escape }}]"
+                form="{{ product_form_id }}"
+              >
+                {% render 'product-variant-options',
+                  product: product,
+                  option: option,
+                  block: block,
+                  picker_type: block.settings.color_picker_type
+                %}
+              </select>
+              {% render 'icon-caret' %}
+            </div>
+          </div>
+        {%- endif -%}
+
+      {%- else -%}
+        {%- if picker_type == 'swatch' -%}
+          <fieldset class="js product-form__input product-form__input--swatch">
+            <div class="form__label">
+              {{ option.name }}:
+              <span data-selected-swatch-value="{{ option.name }}">
+                {{- option.selected_value -}}
+              </span>
+            </div>
+            {% render 'product-variant-options',
+              product: product,
+              option: option,
+              block: block,
+              picker_type: picker_type
+            %}
+          </fieldset>
+
+        {%- elsif picker_type == 'button' -%}
+          {%- liquid
+            assign option_name_normalized = option.name | strip | upcase
+            assign is_flex = false
+            if option_name_normalized contains 'FLEX'
+              assign is_flex = true
+            endif
+          -%}
+
+          <fieldset class="js product-form__input{% if is_flex %} product-form__input--flex{% endif %}">
+            {{ sizeguide_label }}
+            <div class="variant-picker variant-picker--buttons flex flex-wrap {% if block.settings.style == 'solid' %}variant-picker__solid{% endif %}">
+              {% render 'product-variant-options',
+                product: product,
+                option: option,
+                block: block,
+                picker_type: picker_type
+              %}
+            </div>
+          </fieldset>
+
+        {%- else -%}
+          <div class="product-form__input product-form__input--dropdown">
+            {{ sizeguide_label }}
+            <div class="select">
+              {%- if picker_type == 'swatch_dropdown' -%}
+                <span
+                  data-selected-dropdown-swatch="options[{{ option.name | escape }}]"
+                  class="dropdown-swatch"
+                >
+                  {% render 'swatch', swatch: option.selected_value.swatch, shape: block.settings.swatch_shape %}
+                </span>
+              {%- endif -%}
+              <select
+                id="Option-{{ section.id }}-{{ forloop.index0 }}"
+                class="select__select"
+                name="options[{{ option.name | escape }}]"
+                form="{{ product_form_id }}"
+              >
+                {% render 'product-variant-options',
+                  product: product,
+                  option: option,
+                  block: block,
+                  picker_type: block.settings.picker_type
+                %}
+              </select>
+              {% render 'icon-caret' %}
+            </div>
+          </div>
+        {%- endif -%}
+      {%- endif -%}
+    {%- endfor -%}
+
+    {%- if block.settings.custom_css != blank -%}
+      <style>
+        #variant-selects-{{ section.id }} {
+          {{ block.settings.custom_css }}
+        }
+      </style>
+    {%- endif -%}
+
+    <script type="application/json">
+      {{ product.variants | json }}
+    </script>
+  </variant-selects>
+{%- endunless -%}
